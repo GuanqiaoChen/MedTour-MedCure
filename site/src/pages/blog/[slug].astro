@@ -1,0 +1,53 @@
+---
+import Site from '../../layouts/Site.astro';
+import BlogList from '../../components/mx/BlogList.astro';
+import Icon from '../../components/mx/Icon.astro';
+import Ad from '../../components/mx/Ad.astro';
+import { ARTICLES, KINDS, TOPICS, recent, type Article, type Block } from '../../data/cn/blog';
+import { CITIES, longDate } from '../../data/cn';
+// One route for the tab pages (/blog/articles), topic pages (/blog/topic-costs) and the articles themselves.
+export const getStaticPaths = () => [
+  ...KINDS.filter(([k]) => k !== 'all').map(([k, label]) => ({ params: { slug: k }, props: { mode: 'kind', key: k, label } })),
+  ...TOPICS.map((t) => ({ params: { slug: 'topic-' + t.toLowerCase().replace(/[^a-z0-9]+/g, '-') }, props: { mode: 'topic', key: t, label: t } })),
+  ...ARTICLES.map((a) => ({ params: { slug: a.slug }, props: { mode: 'article', a } })),
+];
+const { mode, key, label, a } = Astro.props as { mode: 'kind' | 'topic' | 'article'; key?: string; label?: string; a?: Article };
+const isText = (b: Block): b is string => typeof b === 'string';
+const url = Astro.url.href;
+---
+{mode !== 'article' && (
+  <Site title={`${label} · Blog`} nav="/blog">
+    <div class="container page">
+      <h1 class="p-title">{label}</h1>
+      <BlogList list={ARTICLES.filter((x) => (mode === 'kind' ? x.kind === key : x.topic === key))} kind={mode === 'kind' ? key : 'all'} topic={mode === 'topic' ? key : undefined} />
+    </div>
+  </Site>
+)}
+{a && (
+  <Site title={a.title} nav="/blog" description={a.excerpt}>
+    <div class="container page">
+      <div class="cols rt">
+        <article class="body">
+          <p><a href="/blog" class="b"><Icon name="left" size={12} /> Back to blog</a></p>
+          <h1 class="p-title">{a.title}</h1>
+          <p class="small muted">By {a.author} · {longDate(a.date)} · {a.topic} · Share: <a href={`mailto:?subject=${encodeURIComponent(a.title)}&body=${encodeURIComponent(url)}`}>Email</a></p>
+          {a.kind !== 'videos' && <div class="figure"><img src={a.image} alt="" /></div>}
+          {a.body.map((b) => isText(b) ? <p class="just">{b}</p>
+            : 'h' in b ? <h2 class="h2">{b.h}</h2>
+            : 'q' in b ? <div class="quote-block">{b.q}</div>
+            : 'list' in b ? <ul class="check blue">{b.list.map((x) => <li>{x}</li>)}</ul>
+            : 'video' in b ? <video src={b.video} poster={b.poster} controls muted playsinline style="width:100%;border-radius:6px;margin:6px 0 14px"></video>
+            : <figure class="ph" style="margin:8px 0 16px"><img src={b.img} alt="" loading="lazy" style="height:320px" />{b.cap && <figcaption>{b.cap}</figcaption>}</figure>)}
+          <p class="small" style="margin-top:20px"><b>Keywords:</b>{' '}{a.keywords.join(', ')}</p>
+          <p class="small">Share this article: <a href={`mailto:?subject=${encodeURIComponent(a.title)}&body=${encodeURIComponent(url)}`}>Email</a></p>
+          <h2 class="h2">More articles</h2>
+          {recent(3, a.slug).map((x) => <div class="news-item"><div><h5><a href={`/blog/${x.slug}`}>{x.title}</a></h5><small>{longDate(x.date)}</small></div><a href={`/blog/${x.slug}`}><img src={x.image} alt="" loading="lazy" /></a></div>)}
+        </article>
+        <aside class="r">
+          <div class="box"><h4>Other locations</h4><ul>{CITIES.slice(0, 14).map((c) => <li><a href={`/locations/${c.slug}`}>{c.name}</a><em>{c.province}</em></li>)}</ul></div>
+          <Ad kind={0} />
+        </aside>
+      </div>
+    </div>
+  </Site>
+)}

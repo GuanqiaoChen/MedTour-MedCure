@@ -17,3 +17,6 @@ Thumbs.db
 .idea/
 .playwright-mcp/
 __pycache__/
+
+# demo-data generator scratch (regenerable: image job list, raw hero candidates)
+site/tools/demo/.cache/

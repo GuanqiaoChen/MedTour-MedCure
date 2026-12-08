@@ -1,0 +1,17 @@
+---
+// Card in the "Patient testimonies" style: centered stars, blue quote mark, excerpt with Read more, name and place/date.
+import Stars from './Stars.astro';
+import Avatar from './Avatar.astro';
+import { mdy, reviewUrl, type Review } from '../../data/cn';
+interface Props { r: Review; limit?: number }
+const { r, limit = 150 } = Astro.props;
+const cut = r.text.length > limit ? r.text.slice(0, limit).replace(/\s+\S*$/, '') : r.text;
+---
+<article class="rcard">
+  <Stars value={r.rating} />
+  <q>{cut}{cut !== r.text && <> ... <a href={reviewUrl(r)}>Read more.</a></>}</q>
+  <div class="who">
+    <Avatar name={r.name} src={r.avatar} />
+    <div><b>{r.name}</b><span>Patient, {r.from}. {mdy(r.date)}</span></div>
+  </div>
+</article>

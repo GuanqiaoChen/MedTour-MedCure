@@ -1,0 +1,103 @@
+---
+import '@fontsource/nunito/300.css';
+import '@fontsource/nunito/400.css';
+import '@fontsource/nunito/700.css';
+import '@fontsource/nunito/800.css';
+import '@fontsource/libre-baskerville/400-italic.css';
+import '../styles/mx.css';
+import Icon from '../components/mx/Icon.astro';
+import { SITE, NAV, FOOTER } from '../config/site';
+import { CITIES, GROUPS } from '../data/cn';
+
+interface Props { title: string; description?: string; nav?: string }
+const { title, description = 'Find verified doctors and hospitals in China for treatment, checkups and surgery, with prices, reviews and travel information.', nav = '' } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const active = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/')) || nav === href;
+const fullTitle = title === SITE.name ? title : `${title} | ${SITE.name}`;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+  <div class="mx-top">
+    <div class="container">
+      <a class="pulse" href="/specialties/health-checkups"><Icon name="pulse" />Health checkups</a>
+      <a class="store" href="/store">Store <Icon name="info" /></a>
+      <div class="loc" id="loc">
+        <button type="button" aria-haspopup="true" aria-expanded="false"><Icon name="pin" />China <Icon name="caret" class="sm" size={10} /></button>
+        <div class="loc-menu" role="menu">
+          {GROUPS.map(([g, label]) => (
+            <>
+              <h6>{label}</h6>
+              <ul>{CITIES.filter((c) => c.group === g).map((c) => <li><a href={`/locations/${c.slug}`}>{c.name}</a></li>)}</ul>
+            </>
+          ))}
+          <a class="all" href="/locations">All locations in China</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <header class="mx-head">
+    <div class="container">
+      <a class="logo" href="/" aria-label={`${SITE.name} home`}>
+        <i class="mark" aria-hidden="true"></i>
+        <div><span>MedTour MedCure</span><small><i></i>China</small></div>
+      </a>
+      <p class="tagline">{SITE.tagline}</p>
+      <a class="btn-outline" href="/contact">Get a Free Quote</a>
+      <button class="burger" type="button" aria-label="Menu" id="burger"><Icon name="menu" /></button>
+    </div>
+  </header>
+  <nav class="mx-nav" id="nav" aria-label="Primary">
+    <ul>{NAV.map(([label, href]) => <li><a href={href} class:list={{ on: active(href) }}>{label}</a></li>)}</ul>
+  </nav>
+  <main><slot /></main>
+  <footer class="mx-foot">
+    <div class="container">
+      <div class="foot-cols">
+        {FOOTER.map((col) => (
+          <div>
+            <h5>{col.title}</h5>
+            <ul>{col.links.map(([l, h, bold]) => <li class:list={{ b: bold }}><a href={h}>{l}</a></li>)}</ul>
+          </div>
+        ))}
+        <div>
+          <h5>Contact us</h5>
+          <div class="social">
+            <a href="/contact" title="WeChat"><Icon name="wechat" /></a>
+            <a href="/contact" title="Chat"><Icon name="chat" /></a>
+            <a href={`mailto:${SITE.email}`} title="Email"><Icon name="mail" /></a>
+            <a href={`tel:${SITE.phone.replace(/\s/g, '')}`} title="Phone"><Icon name="phone" /></a>
+          </div>
+          <div>#MedTourChina</div>
+          <div class="small" style="margin-top:6px">{SITE.hotline}</div>
+        </div>
+      </div>
+      <p class="foot-note">Prices are indicative. Doctors, clinics and reviews shown in this preview are fictional examples for design purposes.</p>
+      <hr />
+      <div class="foot-brand">
+        <a class="logo" href="/"><i class="mark" aria-hidden="true"></i><div><span>MedTour MedCure</span><small><i></i>China</small></div></a>
+      </div>
+      <p class="foot-copy">© {SITE.year} {SITE.name}. All rights reserved.</p>
+    </div>
+  </footer>
+  <script>
+    const loc = document.getElementById('loc')!;
+    const btn = loc.querySelector('button')!;
+    btn.addEventListener('click', (e) => { e.stopPropagation(); const o = loc.classList.toggle('open'); btn.setAttribute('aria-expanded', String(o)); });
+    document.addEventListener('click', (e) => { if (!loc.contains(e.target as Node)) { loc.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); } });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') loc.classList.remove('open'); });
+    document.getElementById('burger')!.addEventListener('click', () => document.getElementById('nav')!.classList.toggle('open'));
+    // Whole table rows link to their profile, as in the reference directory tables.
+    document.querySelectorAll<HTMLTableRowElement>('tr[data-href]').forEach((tr) => tr.addEventListener('click', (e) => {
+      if (!(e.target as HTMLElement).closest('a')) location.href = tr.dataset.href!;
+    }));
+  </script>
+</body>
+</html>

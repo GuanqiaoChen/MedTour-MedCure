@@ -1,0 +1,8 @@
+---
+import Site from '../../layouts/Site.astro';
+import BlogList from '../../components/mx/BlogList.astro';
+import { ARTICLES } from '../../data/cn/blog';
+---
+<Site title="Blog: medical travel news, guides and tips" nav="/blog">
+  <div class="container page"><h1 class="p-title">Blog</h1><BlogList list={ARTICLES.slice(0, 10)} pages={Math.ceil(ARTICLES.length / 10)} /></div>
+</Site>

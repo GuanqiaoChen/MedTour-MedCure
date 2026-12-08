@@ -1,393 +1,99 @@
 ---
-import Base from '../layouts/Base.astro';
-import Loader from '../components/Loader.astro';
-import HospitalMarquee from '../components/HospitalMarquee.astro';
-import Icon from '../components/Icon.astro';
-import Mock from '../components/Mock.astro';
-import Chart from '../components/Chart.astro';
-import { POSTS, TYPE_LABEL, fmtDate } from '../data/posts';
-import { treatmentBySlug } from '../data/treatments';
-import '../styles/home.css';
+import Site from '../layouts/Site.astro';
+import Icon from '../components/mx/Icon.astro';
+import ReviewCard from '../components/mx/ReviewCard.astro';
+import Finder from '../components/mx/Finder.astro';
+import { FEATURED } from '../data/cn/conditions';
+import { REVIEWS, DOCTORS, CITIES, SPECIALTIES } from '../data/cn';
 
-const ladder = [
-  { title: 'Health Checkups', body: 'Executive screening in a single morning, with results explained in English within 24 hours.', tag: 'Checkups', tagCls: 'news', href: '/health-checkups' },
-  { title: '72-Hour Fast-Track', body: 'Specialist review in 24 hours and admission within 72 hours of your case being approved.', tag: 'Fast-Track', tagCls: 'story', href: '/treatments/fast-track' },
-  { title: 'Costs You Can Plan', body: 'A fixed, itemised quote before you fly—typically a fraction of US and UK prices.', tag: 'Costs', tagCls: 'report', href: '/costs' },
-  { title: 'Top Specialists', body: 'Senior specialists at Grade 3A teaching hospitals in Beijing and Shanghai.', tag: 'Hospitals', tagCls: 'press', href: '/hospitals' },
-];
-
-const steps = [
-  {
-    key: 'share',
-    item: 'Share your medical records',
-    title: 'Tell us what you need—we handle the rest',
-    body: 'Send your reports and imaging. A coordinator translates everything and prepares your case for China’s leading specialists within 24 hours.',
-    cta: 'Start Your Case', href: '/contact',
-    med: '/media/img/doctors-consult.jpg',
-  },
-  {
-    key: 'match',
-    item: 'Matched with top specialists',
-    title: 'A multidisciplinary team reviews your case',
-    body: 'Surgeons, physicians and radiologists at Grade 3A hospitals in Beijing and Shanghai review your records together and propose a plan with a clear, itemized price.',
-    cta: 'Second Opinion', href: '/treatments/second-opinion',
-    med: '/media/img/radiology-review.jpg',
-  },
-  {
-    key: 'treat',
-    item: 'Admitted within 72 hours',
-    title: 'Fast-track admission when time matters',
-    body: 'When time matters we arrange flights, airport transfer and direct admission to an international department—within 72 hours of your case being accepted.',
-    cta: 'Fast-Track Care', href: '/treatments/fast-track',
-    med: '/media/img/operating-room.jpg',
-  },
-  {
-    key: 'recover',
-    item: 'Recover among China’s landscapes',
-    title: 'Heal, explore, and fly home with a plan',
-    body: 'Recover in calm, curated stays with clinical support nearby. You leave with English records and a follow-up plan your doctor at home can use.',
-    cta: 'Recovery Travel', href: '/treatments/recovery-travel',
-    med: '/media/img/guilin-pagodas-dusk.jpg',
-  },
-];
-
-const carousel = [
-  { item: 'Lower treatment costs', chart: 'curve', title: '60% average savings on major procedures', body: 'KNEE REPLACEMENT: Patients from the United States paid a fraction of local quotes—including flights, hospital stay and two weeks of rehabilitation.', href: '/resources/customer-stories/knee-replacement-seattle' },
-  { item: 'Shorter wait times', chart: 'down', title: '11 days from first call to spine surgery', body: 'SPINE SURGERY: A patient facing a 14-month waiting list at home was treated by a minimally invasive spine team in Beijing within two weeks.', href: '/resources/customer-stories/spine-surgery-manchester' },
-  { item: 'Faster access to specialists', chart: 'circle', title: 'Admitted to a cardiac center in 52 hours', body: 'FAST-TRACK CARE: Our 72-hour program coordinated records, flights and admission for an urgent valve repair at a national cardiovascular center.', href: '/resources/customer-stories/emergency-cardiac-lagos' },
-];
-
-const rail = [
-  { mark: '240h', title: 'Visa-free transit for eligible travelers', meta: 'Travel guide', href: '/resources/news/visa-free-transit-medical-travelers' },
-  { mark: 'Pay', title: 'Paying hospitals with cards and mobile wallets', meta: 'Payments', href: '/resources/news/paying-for-care-in-china' },
-  { mark: 'EN·中', title: 'Medical interpreters at every appointment', meta: 'Language', href: '/patient-guide/concierge' },
-  { mark: '24/7', title: 'One international patient line, day and night', meta: 'Support', href: '/contact' },
-];
-
-const news = POSTS.slice(0, 6);
-const checkup = treatmentBySlug('health-checkup')!;
+// Featured testimonies: five-star reviews with a photo, one per specialty and one per opening line, newest first.
+const seen = new Set<string>();
+const opening = (t: string) => (t.startsWith('Dr. ') ? 'Dr.' : t.replace(/^My \w+ found/, 'My found').split(' ').slice(0, 2).join(' '));
+const featured = REVIEWS.filter((r) => r.rating === 5 && r.avatar && r.doctor && r.text.length > 170 && !seen.has(r.spec!) && !seen.has(opening(r.text)) && seen.add(r.spec!) && seen.add(opening(r.text))).slice(0, 12);
 ---
-<Base headerTheme="dark" bodyClass="page-home">
-  <Loader slot="before" />
-
-  <!-- ============================ HERO ============================ -->
-  <section class="hero on-dark" data-header-dark>
-    <div class="hero__media">
-      <video data-hero-video autoplay muted loop playsinline preload="auto" poster="/media/video/hero-poster.jpg">
-        <source src="/media/video/hero.mp4" type="video/mp4" />
-      </video>
-    </div>
-    <div class="hero__shade"></div>
-    <div class="hero__stage container">
-      <div class="hero__content">
-        <p class="txt-eyebrow hero__eyebrow">For international patients</p>
-        <h1 class="txt-headline-medium hero__title">World-class care<br class="hero__br-m" /> in China,<br /> without the wait</h1>
-        <p class="txt-body-medium hero__body">Leading hospitals at a fraction of the cost at home—with one team handling language, visas and every step.</p>
-        <div class="btn-row hero__ctas">
-          <a class="btn btn--primary" href="/contact">Contact Us</a>
-          <a class="btn btn--outline-light" href="/resources/customer-stories">Customer Stories</a>
-        </div>
-        <p class="hero__micro">Free case review · Reply within 24 hours</p>
-      </div>
-      <a class="hero__news" href={`/resources/news/${POSTS[0].slug}`}>
-        <span class="hero__newstext">
-          <span class="tag tag--news"><span class="tag__chip"></span>News</span>
-          <span class="hero__newstitle">240-Hour Visa-Free Transit: What It Means for Medical Travelers <span aria-hidden="true">→</span></span>
-        </span>
-        <span class="hero__newsthumb"><img src="/media/img/guilin-pagodas-dusk.jpg" alt="" /></span>
-      </a>
-    </div>
-    <div class="hero__marquee">
-      <HospitalMarquee />
-    </div>
-  </section>
-
-  <!-- ============================ STAGGER ============================ -->
-  <section class="stagger" id="impact">
-    <div class="container grid">
-      <div class="inset">
-        <p class="txt-eyebrow" data-reveal>Choose your path</p>
-        <h2 class="txt-headline-small stagger__title" data-reveal style="--d:80">
-          <span class="stagger__line"><span class="stagger__num" data-count-to="72">72</span> hours</span>
-          <span class="headline-muted">from case approval to admission</span>
-        </h2>
-      </div>
-    </div>
+<Site title="MedTour MedCure" description="China’s verified doctors and hospitals for medical tourism: compare prices, read patient reviews and get seen within 72 hours.">
+  <section class="hero" style="background-image:url(/demo/hero/hero.jpg)">
     <div class="container">
-      <div class="stagger__cards" data-stagger>
-        {ladder.map((c, i) => (
-          <a class="stagger__card" href={c.href} style={`--i:${i}`}>
-            <h3 class="txt-title-medium">{c.title}</h3>
-            <p class="txt-body-medium muted">{c.body}</p>
-            <span class="stagger__foot">
-              <span class={`tag tag--${c.tagCls}`}><span class="tag__chip"></span>{c.tag}</span>
-              <span class="arrow-btn"><Icon name="arrow-right" /></span>
-            </span>
-          </a>
-        ))}
-      </div>
+      <h2>Find your doctor!</h2>
+      <p>Get the procedure you need at affordable prices.</p>
+      <Finder />
     </div>
   </section>
-
-  <!-- ============================ FULL IMAGE → JOURNEY ============================ -->
-  <section class="flow" id="journey" data-flow>
-    <div class="flow__bg"><img src="/media/img/surgeons.jpg" alt="Surgeons preparing in an operating theatre" /><div class="flow__veil"></div></div>
-    <div class="flow__spacer"></div>
-    <div class="flow__content container">
-      <header class="flow__head">
-        <p class="txt-eyebrow">Patient journey</p>
-        <h2 class="txt-headline-small">Care that travels with you<span class="headline-muted">from first message to follow-up</span></h2>
-        <p class="txt-body-medium flow__lead">Medical records, appointments, flights, interpreters and aftercare—coordinated by one dedicated team for patients, families and referring doctors.</p>
-      </header>
-      <div class="flow__cards" data-reveal-group>
-        <article class="flow__card">
-          <div class="flow__media">
-            <Mock data={{ kind: 'summary', initials: 'DO', name: 'Daniel Okafor', sub: 'Lagos → Beijing · Cardiology', heading: 'Case summary', text: 'Daniel is a 58-year-old male with severe mitral regurgitation, LVEF 45%, and hypertension. Echocardiogram and angiography reviewed; surgical repair recommended. Fast-track admission requested.', meta: 'Reviewed by cardiac team · Nov 18, 2026', chip: '12 records translated' }} />
-          </div>
-          <p class="txt-step">Before you fly</p>
-          <h3 class="txt-title-medium">Your case, reviewed in 24 hours</h3>
-          <p class="txt-body-medium muted">We translate your records, match you with the right specialist, and send a clear plan and itemized quote—before you book a flight.</p>
-        </article>
-        <article class="flow__card">
-          <div class="flow__media">
-            <Mock data={{ kind: 'checklist', heading: 'Today in Beijing', items: [{ t: 'Airport pickup', s: 'PEK Terminal 3 · 08:40', done: true }, { t: 'Hospital registration', s: 'International department', done: true }, { t: 'Cardiology consultation', s: 'Prof. review · interpreter on site', done: true }, { t: 'Pre-operative tests', s: 'Echo, bloods, CT' }, { t: 'Family briefing', s: 'Video call in English' }], pill: 'Interpreter 0:05' }} />
-          </div>
-          <p class="txt-step">In China</p>
-          <h3 class="txt-title-medium">With you at every appointment</h3>
-          <p class="txt-body-medium muted">A coordinator and medical interpreter accompany you from airport to discharge, so you can focus on the doctor, not the logistics.</p>
-        </article>
-        <article class="flow__card">
-          <div class="flow__media">
-            <Mock data={{ kind: 'note', heading: 'Discharge & follow-up plan', lead: '1. Mitral valve repair (minimally invasive)', text: 'Uncomplicated recovery; discharged day 7. Sinus rhythm maintained.', bullets: ['Warfarin 3 mg daily; INR target 2.0–3.0, check weekly', 'Echocardiogram at 6 weeks with your local cardiologist', 'Video follow-up with surgical team at 3 months', 'Full records in English shared with your GP'] }} />
-          </div>
-          <p class="txt-step">Back home</p>
-          <h3 class="txt-title-medium">Follow-up that crosses borders</h3>
-          <p class="txt-body-medium muted">You leave with English records and a plan your doctor at home can follow—plus video follow-ups with the team that treated you.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================ HEALTH CHECKUPS ============================ -->
-  <section class="pkgs section home-pkgs" id="checkups">
+  <section class="topics" aria-label="Featured topics">
     <div class="container">
-      <div class="pkgs__head">
-        <div>
-          <p class="txt-eyebrow" data-reveal>Health checkups</p>
-          <h2 class="txt-headline-small pkgs__title" data-reveal style="--d:80">Know your health<span class="headline-muted">in a single morning</span></h2>
-          <p class="txt-body-medium muted pkgs__lead" data-reveal style="--d:140">Every test in one morning, results explained in English within 24 hours, and your imaging on DICOM to take home.</p>
-        </div>
-        <a class="btn btn--outline" href="/health-checkups#packages" data-reveal>View Packages</a>
-      </div>
-      <div class="pkgs__grid" data-reveal-group>
-        {checkup.packages.map((p) => (
-          <article class={`pkg ${p.featured ? 'pkg--featured on-dark' : ''}`} data-reveal>
-            <div class="pkg__top">
-              <h3 class="txt-title-medium">{p.name}</h3>
-              {p.featured && <span class="pkg__badge">Most chosen</span>}
-            </div>
-            <p class="pkg__price">{p.price}</p>
-            <p class="txt-meta pkg__note">{p.note}</p>
-            <ul class="pkg__list">{p.items.map((it) => <li><Icon name="check" size={14} stroke={2.4} />{it}</li>)}</ul>
-            <a class={`btn ${p.featured ? 'btn--primary' : 'btn--dark'} pkg__btn`} href={`/contact?type=quote&treatment=${checkup.slug}&package=${encodeURIComponent(p.name)}`}>Request This Package</a>
-          </article>
-        ))}
-      </div>
-      <p class="stock-note pkgs__note">Indicative prices in USD for planning. Your final, itemised quote follows a medical review of your records; hospital fees are paid directly to the hospital.</p>
+      <h3>Featured topics</h3>
+      <ul>{FEATURED.map(([t, h]) => <li><a href={h}>{t}</a></li>)}</ul>
     </div>
   </section>
 
-  <!-- ============================ PAGODA LAYER ============================
-       The pagoda sits in the page's bottom layer from "How it works" down to the video
-       spotlight: it scrolls in with the page, holds in the middle of the screen while the
-       content scrolls over it (and transforms), then leaves with the last section. -->
-  <div class="pz" data-pz>
-    <div class="pz__track">
-      <div class="pz__stage">
-        <canvas class="pz__canvas" aria-label="A pagoda that comes apart into twenty pieces and reassembles"></canvas>
-      </div>
-    </div>
-
-  <!-- ============================ 3D STORY (PAGODA) ============================ -->
-  <section class="story" id="how-it-works" data-story style={`--steps:${steps.length}`}>
-    <div class="story__ui container">
-      <div class="story__left">
-        <p class="txt-eyebrow">How it works</p>
-        <h2 class="txt-headline-small story__title">A new way<br />to receive care<br />in China</h2>
-        <ol class="story__list">
-          {steps.map((s, i) => (
-            <li class={i === 0 ? 'is-active' : ''} data-i={i}>
-              <button type="button" data-goto={i}>
-                <span class="story__ring"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" pathLength="1" /></svg></span>
-                {s.item}
-              </button>
-            </li>
-          ))}
-        </ol>
-      </div>
-      <div class="story__right">
-        <!-- conveyor gallery: the four steps scroll upward on their own, in a loop -->
-        <div class="story__gallery" data-belt>
-          <div class="story__belt">
-            {[0, 1].map((copy) => steps.map((s, i) => (
-              <article class="story__panel" data-i={i} aria-hidden={copy ? 'true' : undefined}>
-                <div class="story__card">
-                  <div class="story__med"><img src={s.med} alt="" decoding="async" /></div>
-                  <h3 class="txt-title-medium">{s.title}</h3>
-                  <p class="txt-body-medium muted">{s.body}</p>
-                  <a class="btn btn--dark" href={s.href} tabindex={copy ? -1 : undefined}>{s.cta}</a>
-                </div>
-              </article>
-            )))}
-          </div>
-          <span class="story__fade story__fade--top" aria-hidden="true"></span>
-          <span class="story__fade story__fade--bottom" aria-hidden="true"></span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================ CARD CAROUSEL ============================ -->
-  <section class="cc" data-cc style={`--items:${carousel.length}`}>
-    <div class="cc__sticky">
-      <div class="container grid cc__grid">
-        <div class="cc__left">
-          <p class="txt-eyebrow">Premium care, fair prices</p>
-          <h2 class="txt-headline-small">World-class medicine<span class="headline-muted">without the waiting list</span></h2>
-          <p class="txt-body-medium muted cc__body">Our partner hospitals are among the busiest and best-equipped in the world. That scale means short waits, experienced specialists, and prices that are clear before you travel.</p>
-          <div class="btn-row cc__btns">
-            <a class="btn btn--dark" href="/resources/customer-stories">Customer Stories</a>
-            <a class="btn btn--outline" href="/costs">Compare Costs</a>
-          </div>
-          <ul class="cc__list">
-            {carousel.map((c, i) => (
-              <li class={i === 0 ? 'is-active' : ''} data-i={i}>
-                <span class="cc__marker"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" pathLength="1" /></svg></span>
-                {c.item}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div class="cc__card">
-          {carousel.map((c, i) => (
-            <a class={`cc__slide ${i === 0 ? 'is-active' : ''}`} data-i={i} href={c.href}>
-              <div class="cc__chart"><Chart kind={c.chart as any} /></div>
-              <div class="cc__text">
-                <h3 class="txt-title-medium title-underline">{c.title}</h3>
-                <p class="txt-body-medium muted">{c.body}</p>
-                <span class="cc__foot">
-                  <span class="tag tag--story"><span class="tag__chip"></span>Customer story</span>
-                  <span class="arrow-btn"><Icon name="arrow-right" /></span>
-                </span>
-              </div>
-            </a>
-          ))}
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================ STATS / TRUST ============================ -->
-  <section class="stats section">
-    <div class="container grid">
-      <div class="stats__left">
-        <p class="txt-eyebrow" data-reveal>Hospitals &amp; Doctors</p>
-        <h2 class="txt-headline-small" data-reveal style="--d:80">China’s top specialists, at a fair price</h2>
-        <p class="txt-body-medium muted stats__body" data-reveal style="--d:160">Senior specialists at Grade 3A teaching hospitals in Beijing and Shanghai—and patients who rate every step, from the first reply to the last follow-up call.</p>
-        <a class="btn btn--dark" href="/hospitals#specialists" data-reveal style="--d:200">Meet the Doctors</a>
-        <div class="stats__nums" data-reveal-group>
-          <div><p class="txt-stat" data-count-to="98" data-suffix="%">98%</p><p class="txt-body-medium muted">Patient satisfaction</p></div>
-          <div><p class="txt-stat" data-count-to="40" data-suffix="+">40+</p><p class="txt-body-medium muted">Countries served</p></div>
-        </div>
-      </div>
-      <a class="stats__card on-dark" href="/hospitals" data-reveal style="--d:120">
-        <div class="stats__badge">
-          <div class="badge"><span class="badge__top">Top tier</span><span class="badge__mark">3A</span><span class="badge__bottom">Hospitals</span></div>
-          <div class="badge badge--b"><span class="badge__top">Beijing</span><span class="badge__mark">10</span><span class="badge__bottom">Shanghai</span></div>
-        </div>
-        <div class="stats__cardtext">
-          <h3 class="txt-title-large">Grade 3A hospitals only</h3>
-          <p class="txt-body-medium">We work exclusively with China’s highest-rated tertiary hospitals—the institutions trusted with the country’s most complex cases.</p>
-          <span class="stats__cardfoot">
-            <span class="tag tag--news"><span class="tag__chip"></span>Network</span>
-            <span class="arrow-btn"><Icon name="arrow-right" /></span>
-          </span>
-        </div>
-      </a>
-    </div>
-  </section>
-
-  <!-- ============================ CARD RAIL ============================ -->
-  <section class="rail">
+  <section class="intro">
     <div class="container">
-      <h2 class="txt-title-large rail__title" data-reveal>Plan your trip<br />with confidence</h2>
-      <div class="rail__cards" data-reveal-group>
-        {rail.map((r) => (
-          <a class="rail__card" href={r.href}>
-            <span class="rail__tile"><span class="rail__mark">{r.mark}</span></span>
-            <span class="txt-title-small title-underline rail__name">{r.title}</span>
-            <span class="txt-meta">{r.meta}</span>
-          </a>
-        ))}
-      </div>
+      <h1 class="h-title">China’s best certified doctors and service providers for Medical Tourism</h1>
+      <p class="lead">Experience China’s top-ranked certified health professionals and service providers in Medical Tourism. Receive the best medical treatment in the country with <a href="/specialties">savings of up to 80%.</a></p>
+      <p class="lead" style="margin-top:22px">{DOCTORS.length} verified doctors, {SPECIALTIES.length} specialties and {CITIES.length} cities. Travel for fast, affordable health care with:</p>
+      <ul class="feats">
+        <li>
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="24" r="14"/><path d="M32 15l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2-4.5-4.4 6.2-.9z"/><path d="M23 35l-5 20 9-4 5 7 5-7 9 4-5-20"/></svg>
+          <b>World-class medical care and doctors</b>
+        </li>
+        <li>
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="36" cy="34" r="20"/><path d="M36 22v12l8 5"/><path d="M4 26h8M2 34h8M4 42h8"/><path d="M30 6h12M36 6v8"/></svg>
+          <b>Seen by a doctor in China within 72 hours, no waiting</b>
+        </li>
+        <li>
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 34l26-26h20v20L28 54z"/><circle cx="45" cy="19" r="4"/><path d="M26 30c-3-3-1-7 3-7s6 3 4 6-6 3-4 7 7 3 8 0M30 21v3M31 39v3"/></svg>
+          <b>Ultra-low cost, no sky-high medical bills abroad</b>
+        </li>
+        <li>
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14h28a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H18l-8 7v-7H6a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z"/><path d="M38 24h18a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4h-2v7l-8-7H32a4 4 0 0 1-4-4v-6"/><path d="M11 25h18M11 30h11"/></svg>
+          <b>Escort and interpreter throughout your care</b>
+        </li>
+      </ul>
+      <p class="more-link"><a href="/about-us#verification">Learn more about our verification process</a></p>
     </div>
   </section>
 
-  </div>
-
-  <!-- ============================ VIDEO SPOTLIGHT ============================ -->
-  <section class="spot" data-spot>
-    <div class="spot__frame on-dark">
-      <video class="spot__video" autoplay muted loop playsinline preload="metadata" poster="/media/video/skyline-poster.jpg"><source src="/media/video/skyline.mp4" type="video/mp4" /></video>
-      <div class="spot__shade"></div>
-      <div class="spot__text">
-        <h2 class="txt-title-large">See what truly personal care looks like—from Shenzhen to Shanghai.</h2>
-        <p class="txt-body-medium">For us, every patient is a guest. Care is built on trust, clear communication, and hospitality that does not end at discharge.</p>
-        <div class="btn-row">
-          <a class="btn btn--light" href="#" data-video-modal="/media/video/city-night.mp4"><Icon name="play" size={18} />Watch Video</a>
-          <a class="btn btn--outline-light" href="/resources/customer-stories">Customer Stories</a>
+  <section class="band gray">
+    <div class="container center">
+      <h2 class="h-title" style="font-size:26px">Search by medical specialties or locations.</h2>
+      <p class="lead">Because quality and affordability are our top priorities, we select highly qualified specialists in China’s leading medical destinations. All doctors provide high quality care at affordable prices, with an interpreter and coordinator by your side.<br /><a href="/china">Travel to China and save on healthcare.</a></p>
+      <div class="cards2">
+        <div class="icard">
+          <img src="/media/img/doctors-consult.jpg" alt="Doctors reviewing a case" loading="lazy" />
+          <h3>Medical specialties.</h3>
+          <p>We review and filter hundreds of doctors to present you with the most trusted options.</p>
+          <a class="btn-outline" href="/specialties">See more</a>
+        </div>
+        <div class="icard">
+          <img src="/demo/places/shanghai-2.jpg" alt="Yu Garden and the skyline of Shanghai" loading="lazy" />
+          <h3>Locations.</h3>
+          <p>Verified doctors and clinics located in top medical destinations in China.</p>
+          <a class="btn-outline" href="/locations">See more</a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ============================ NEWS CAROUSEL ============================ -->
-  <section class="posts section" data-carousel>
+  <section class="testi">
     <div class="container">
-      <div class="posts__head">
-        <div>
-          <p class="txt-eyebrow" data-reveal>Latest updates</p>
-          <h2 class="txt-headline-small posts__title" data-reveal style="--d:80">Medical travel news</h2>
-        </div>
-        <div class="posts__nav">
-          <button class="icon-btn" type="button" data-carousel-prev aria-label="Previous"><Icon name="chevron-left" /></button>
-          <button class="icon-btn" type="button" data-carousel-next aria-label="Next"><Icon name="chevron-right" /></button>
-        </div>
+      <h2 class="h-title" style="font-size:30px">Patient testimonies.</h2>
+      <p class="sub">Hear directly from our patients about their Medical Tourism experience.</p>
+      <div class="slider">
+        <button class="arrow prev" type="button" aria-label="Previous testimonies"><Icon name="left" /></button>
+        <div class="track" id="track">{featured.map((r) => <ReviewCard r={r} />)}</div>
+        <button class="arrow next" type="button" aria-label="Next testimonies"><Icon name="right" /></button>
       </div>
-    </div>
-    <div class="posts__track" data-carousel-track>
-      {news.map((p) => (
-        <a class="post-card" href={`/resources/news/${p.slug}`}>
-          <span class="post-card__media">
-            {p.mock === 'report' ? (
-              <span class="report-mock">
-                <span class="report-mock__bars"><i style="width:78%"></i><i style="width:58%"></i><i style="width:34%"></i><i style="width:18%"></i></span>
-                <span class="report-mock__stat report-mock__stat--a"><Icon name="sparkle-fill" size={16} /><small>Patients served</small><b>1,284</b></span>
-                <span class="report-mock__stat report-mock__stat--b"><Icon name="clock" size={16} /><small>Days to specialist</small><b>4.0</b></span>
-                <span class="report-mock__date">NOVEMBER 2026</span>
-              </span>
-            ) : (
-              <img src={p.image} alt="" loading="lazy" />
-            )}
-          </span>
-          <span class="txt-title-small title-underline post-card__title">{p.title}</span>
-          <span class={`tag tag--${p.type}`}><span class="tag__chip"></span>{TYPE_LABEL[p.type]}<span class="tag__date">{fmtDate(p.date)}</span></span>
-        </a>
-      ))}
+      <div class="testi-links"><a href="/submit-review">Write a review</a><a href="/testimonials/reviews">See more testimonials</a></div>
+      <p class="small muted" style="margin-top:14px">Demo reviews: fictional samples for design preview.</p>
     </div>
   </section>
-
   <script>
-    import '../scripts/home.ts';
+    const track = document.getElementById('track')!;
+    const step = () => (track.firstElementChild as HTMLElement).offsetWidth + 44;
+    document.querySelector('.arrow.prev')!.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
+    document.querySelector('.arrow.next')!.addEventListener('click', () => {
+      const end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+      track.scrollTo({ left: end ? 0 : track.scrollLeft + step(), behavior: 'smooth' });
+    });
   </script>
-</Base>
+</Site>

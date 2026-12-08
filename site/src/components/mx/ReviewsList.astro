@@ -1,0 +1,13 @@
+---
+import TestiShell from './TestiShell.astro';
+import RevRow from './RevRow.astro';
+import Pager from './Pager.astro';
+import type { Review } from '../../data/cn';
+interface Props { list: Review[]; page?: number; pages?: number; spec?: string; title: string }
+const { list, page = 1, pages = 1, spec, title } = Astro.props;
+---
+<TestiShell tab="reviews" spec={spec} title={title}>
+  <p style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>{spec ? `${list.length} reviews` : `Page ${page} of ${pages}`}</span><a class="pill solid" href="/submit-review">Write a review</a></p>
+  <div class="revpanel">{list.map((r) => <RevRow r={r} />)}</div>
+  {!spec && <Pager page={page} pages={pages} base="/testimonials/reviews" />}
+</TestiShell>

@@ -1,14 +1,10 @@
 ---
-import LegalPage from '../components/LegalPage.astro';
-import { SITE } from '../config/site';
-const sections = [
-  { id: 'overview', title: 'Overview', body: [`This policy explains how ${SITE.name} (“we”, “us”) collects, uses and protects personal information when you use this website or our patient coordination services.`, 'Because our work involves health information, we apply heightened safeguards and share information only as needed to arrange your care.'] },
-  { id: 'collect', title: 'Information we collect', body: ['Contact details you provide, such as your name, email address, phone number and country.', 'Health information you choose to share, such as medical reports, imaging and treatment history, to allow clinicians to review your case.', 'Technical information, such as device and usage data collected through essential and—with your consent—analytics cookies.'] },
-  { id: 'use', title: 'How we use information', body: ['To respond to enquiries, prepare treatment plans and estimates, and coordinate travel and care.', 'To share relevant records with the hospitals and clinicians involved in your care, with your agreement.', 'To improve our website and services, and to meet legal obligations.'] },
-  { id: 'sharing', title: 'Sharing & transfers', body: ['We share information with hospitals, clinicians, interpreters and travel providers only as needed for your care. We do not sell personal information.', 'Your information may be transferred to and processed in countries other than your own, including China. We use appropriate safeguards for international transfers as required by applicable law.'] },
-  { id: 'retention', title: 'Retention & security', body: ['We keep information only as long as needed for the purposes described or as required by law.', 'We use administrative, technical and physical safeguards appropriate to the sensitivity of health information.'] },
-  { id: 'rights', title: 'Your rights', body: ['Depending on where you live, you may have rights to access, correct, delete or restrict the use of your information, and to withdraw consent.', `To exercise your rights, contact ${SITE.email}.`] },
-  { id: 'cookies', title: 'Cookies', body: ['We use essential cookies to operate the site and, with your consent, analytics cookies to understand how it is used. You can change your preferences at any time via “Cookie Preferences” in the footer.'] },
-];
+import Legal from '../components/mx/Legal.astro';
 ---
-<LegalPage title="Privacy Policy" muted="how we handle your information" updated="December 1, 2026" sections={sections} />
+<Legal title="Privacy policy" sections={[
+  ['What we collect', 'Contact details and the medical information you choose to send so that doctors can review your case and we can arrange your care.'],
+  ['How we use it', 'Only to answer your request, arrange appointments, travel and follow-up, and to meet legal obligations. We do not sell personal data.'],
+  ['Sharing', 'With the doctors and facilities you choose to contact, and with service providers who help us operate, under confidentiality obligations.'],
+  ['Retention', 'We keep records for as long as needed for your care and as required by law, then delete or anonymize them.'],
+  ['Your rights', 'You can ask to access, correct or delete your data by emailing us.'],
+]} />

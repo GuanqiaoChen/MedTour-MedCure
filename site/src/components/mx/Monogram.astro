@@ -1,0 +1,10 @@
+---
+// Typographic clinic mark for fictional demo clinics (no real logos).
+interface Props { name: string; kind?: string }
+const { name, kind = '' } = Astro.props;
+const words = name.split(' ').filter((w) => /^[A-Z]/.test(w));
+const ini = words.slice(0, 2).map((w) => w[0]).join('');
+const hues = ['#135d9f', '#0f766e', '#1e3a5f', '#7c3aed', '#b45309', '#be123c', '#0e7490', '#4d7c0f'];
+const bg = hues[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % hues.length];
+---
+<div class="mono" style={`background:${bg}`} aria-hidden="true"><div>{ini}<small>{kind}</small></div></div>

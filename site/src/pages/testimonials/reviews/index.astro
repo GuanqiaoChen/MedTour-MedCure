@@ -1,0 +1,6 @@
+---
+import Site from '../../../layouts/Site.astro';
+import ReviewsList from '../../../components/mx/ReviewsList.astro';
+import { REVIEWS } from '../../../data/cn';
+---
+<Site title="Patient reviews" nav="/testimonials"><div class="container page"><ReviewsList list={REVIEWS.slice(0, 25)} pages={Math.ceil(REVIEWS.length / 25)} title="Patient reviews" /></div></Site>

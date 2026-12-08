@@ -1,0 +1,19 @@
+---
+// Left "Specialties" accordion. The current specialty opens to list its procedures.
+import { SPECIALTIES, doctorsBySpec, reviewsBySpec } from '../../data/cn';
+interface Props { spec?: string; proc?: string; title?: string; base?: 'specialties' | 'online' | 'reviews' }
+const { spec, proc, title = 'Specialties', base = 'specialties' } = Astro.props;
+const href = (s: string) => (base === 'online' ? `/online-consultation/${s}` : base === 'reviews' ? `/testimonials/reviews/${s}` : `/specialties/${s}`);
+---
+<div class="side-title">{title}</div>
+<ul class="acc">
+  {base !== 'specialties' && <li class:list={{ on: !spec }}><a href={base === 'online' ? '/online-consultation' : '/testimonials/reviews'}>All specialties</a></li>}
+  {SPECIALTIES.map((s) => (
+    <li class:list={{ on: s.slug === spec }}>
+      <a href={href(s.slug)}>{s.name}{base !== 'specialties' && <em>{base === 'reviews' ? reviewsBySpec(s.slug).length : doctorsBySpec(s.slug).length}</em>}</a>
+      {base === 'specialties' && s.slug === spec && (
+        <ul>{s.procedures.map((p) => <li><a href={`/specialties/${s.slug}/${p.slug}`} class:list={{ on: p.slug === proc }}>{p.name}</a></li>)}</ul>
+      )}
+    </li>
+  ))}
+</ul>

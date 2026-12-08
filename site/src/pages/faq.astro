@@ -1,0 +1,23 @@
+---
+import Site from '../layouts/Site.astro';
+import Ad from '../components/mx/Ad.astro';
+import { FAQS } from '../data/cn/faq';
+---
+<Site title="Frequent questions about medical tourism in China" nav="/faq">
+  <div class="container page">
+    <div class="cols rt">
+      <div>
+        <h1 class="p-title">Frequent questions</h1>
+        <div class="sortby" id="sort"><span>Sort by:</span><button class="on" data-c="all">All</button><button data-c="procedure">Surgery or procedure</button><button data-c="travel">Travel</button></div>
+        {FAQS.map((f) => <details class="faq-item" data-c={f.cat}><summary>{f.q}</summary><div>{f.a}</div></details>)}
+      </div>
+      <aside class="r"><div class="box"><h4>Still have questions?</h4><div class="pad">Our coordinators reply within one business day.<p style="margin:10px 0 0"><a class="pill solid" href="/contact">Contact us</a></p></div></div><Ad kind={2} /></aside>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll<HTMLButtonElement>('#sort button').forEach((b) => b.addEventListener('click', () => {
+      document.querySelectorAll('#sort button').forEach((x) => x.classList.toggle('on', x === b));
+      document.querySelectorAll<HTMLElement>('.faq-item').forEach((f) => (f.hidden = b.dataset.c !== 'all' && f.dataset.c !== b.dataset.c));
+    }));
+  </script>
+</Site>

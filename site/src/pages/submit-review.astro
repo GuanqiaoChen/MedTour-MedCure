@@ -1,0 +1,25 @@
+---
+import Site from '../layouts/Site.astro';
+import { DOCTORS, specBySlug, cityBySlug } from '../data/cn';
+---
+<Site title="Submit a review">
+  <div class="container page">
+    <h1 class="p-title">Submit a review</h1>
+    <p class="p-sub">Share your experience to help other patients. Reviews are checked before publishing.</p>
+    <form class="form" id="rf">
+      <label>Doctor<select name="doctor"><option value="">Select your doctor</option>{DOCTORS.map((d) => <option value={d.id}>{d.name} · {specBySlug(d.spec).name}, {cityBySlug(d.city).name}</option>)}</select></label>
+      <div class="row2"><label>Your name<input name="name" required /></label><label>City and country<input name="from" /></label></div>
+      <label>Rating<select name="rating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+      <label>Your review<textarea name="text" rows="6" required></textarea></label>
+      <p class="small muted" style="margin:0">Preview form: reviews are not stored yet.</p>
+      <div><button class="btn-blue" type="submit">Submit review</button></div>
+      <p id="rok" hidden class="b blue">Thank you. In the live site your review will be checked and published.</p>
+    </form>
+  </div>
+  <script>
+    const f = document.getElementById('rf') as HTMLFormElement;
+    const d = new URLSearchParams(location.search).get('doctor');
+    if (d) (f.elements.namedItem('doctor') as HTMLSelectElement).value = d;
+    f.addEventListener('submit', (e) => { e.preventDefault(); document.getElementById('rok')!.hidden = false; });
+  </script>
+</Site>

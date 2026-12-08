@@ -1,0 +1,28 @@
+---
+// Online consultation listing card: city, photo, specialty, name, languages, contact and fee.
+import Icon from './Icon.astro';
+import Stars from './Stars.astro';
+import { cityBySlug, specBySlug, clinicUrl, type Doctor } from '../../data/cn';
+interface Props { d: Doctor }
+const { d } = Astro.props;
+const spec = specBySlug(d.spec);
+---
+<article class="dcard">
+  <a href={clinicUrl(d, 'doctor')}><img src={d.photo} alt={d.name} loading="lazy" width="100" height="100" /></a>
+  <div>
+    <div class="city">{cityBySlug(d.city).name}</div>
+    <div class="spec">{spec.doctor[0].toUpperCase() + spec.doctor.slice(1)}</div>
+    <h3><a href={clinicUrl(d, 'doctor')}>{d.name}</a> <span class="demo-flag">DEMO</span></h3>
+    <ul>
+      <li><Stars value={d.rating} sm /> {d.rating.toFixed(1)} · {d.reviews} {d.reviews === 1 ? 'review' : 'reviews'}</li>
+      <li><b>Languages:</b> {d.languages.join(', ')}</li>
+      <li><b>Clinic:</b> {d.clinic}, {d.district}</li>
+    </ul>
+  </div>
+  <div class="cost">
+    <span>Online consultation</span>
+    <b>USD {d.onlineCost}</b>
+    <a class="btn-sm" href={clinicUrl(d)}>Profile</a>
+    <a class="btn-sm solid" href={`/contact?doctor=${d.id}`}>Schedule</a>
+  </div>
+</article>

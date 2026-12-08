@@ -1,0 +1,115 @@
+---
+import Site from '../../layouts/Site.astro';
+import Icon from '../../components/mx/Icon.astro';
+import Stars from '../../components/mx/Stars.astro';
+import Ad from '../../components/mx/Ad.astro';
+import NewsList from '../../components/mx/NewsList.astro';
+import OsmMap from '../../components/mx/OsmMap.astro';
+import MiniReview from '../../components/mx/MiniReview.astro';
+import { CITIES, SPECIALTIES, doctorsByCity, reviewsByCity, specBySlug, clinicUrl, cityPhoto, type City } from '../../data/cn';
+export const getStaticPaths = () => CITIES.map((c) => ({ params: { city: c.slug }, props: { c } }));
+const { c } = Astro.props as { c: City };
+const docs = doctorsByCity(c.slug).sort((a, b) => specBySlug(a.spec).name.localeCompare(specBySlug(b.spec).name));
+const specs = SPECIALTIES.map((s) => ({ s, n: docs.filter((d) => d.spec === s.slug).length })).filter((x) => x.n);
+const revs = reviewsByCity(c.slug).filter((r) => r.rating === 5).slice(0, 2);
+const SEASONS = ['Winter', 'Spring', 'Summer', 'Autumn'];
+const INFO: [string, string][] = [['parking', 'Parking'], ['access', 'Accessibility'], ['wifi', 'Wi-Fi'], ['signal', 'Phone signal']];
+const EVENT_LABEL: Record<string, string> = { expo: 'Trade fair', marathon: 'Sports', 'flower-fair': 'Festival', 'light-show': 'Show', 'dragon-boat': 'Festival', airshow: 'Show', 'music-festival': 'Music', lanterns: 'Festival',
+  'torch-festival': 'Festival', seagulls: 'Nature', 'folk-festival': 'Festival', 'ice-festival': 'Festival', 'snow-sculpture': 'Festival', concert: 'Music', 'beer-festival': 'Food & drink', 'night-market': 'Food & drink',
+  ski: 'Sports', 'horse-festival': 'Festival', fireworks: 'Show', regatta: 'Sports', 'temple-fair': 'Festival', conference: 'Conference', surf: 'Sports', 'mid-autumn': 'Festival', blossom: 'Nature',
+  'film-festival': 'Film', 'art-fair': 'Art', 'food-festival': 'Food & drink', opera: 'Theater', tea: 'Culture', 'tidal-bore': 'Nature', tennis: 'Sports', fountain: 'Show', cruise: 'Tour', 'autumn-leaves': 'Nature', 'martial-arts': 'Culture' };
+const groupLabel = { gateway: 'Gateway city', coast: 'Coast & islands', big: 'Big city' }[c.group];
+---
+<Site title={`Medical tourism in ${c.name}, China`} nav="/locations" description={`${c.intro} Doctors, hotels, arriving, safety tips and things to do in ${c.name}.`}>
+  <div class="container page">
+    <p class="crumbs"><a href="/">Home</a> › <a href="/locations">Locations</a> › {c.name}</p>
+    <div class="cols rt">
+      <div class="body">
+        <h1 class="p-title">{c.name}</h1>
+        <p class="p-sub">({c.tagline})</p>
+        <p class="just">{c.intro}</p>
+        <nav class="tabs"><a class="on" href="#overview">Overview</a><a href="#travel">Travel planning</a><a href="#todo">What to do?</a></nav>
+
+        <section id="overview">
+          <h2 class="h3" style="margin-top:0">Local weather</h2>
+          <div class="weather">{c.climate.map((t, i) => <div><Icon name="sun" size={20} /><b>{t}°C</b>{SEASONS[i]} avg. high</div>)}</div>
+          <div class="figure"><img src={cityPhoto(c)} alt={c.name} /><span class="label">{c.name}, {c.province}</span></div>
+          <div class="stats3"><div><b>{c.pop.split(' ')[0]}{c.pop.includes('million') ? 'M' : ''}</b><span>population</span></div><div><b>{docs.length}</b><span>verified doctors</span></div><div><b>{specs.length}</b><span>specialties</span></div></div>
+          <p class="just">{c.overview}</p>
+          <h2 class="h2" id="specialists">Top medical specialists in {c.name}</h2>
+          <table class="tbl">
+            <thead><tr><th>Specialty</th><th>Doctor</th><th>Rating</th><th></th></tr></thead>
+            <tbody>{docs.map((d) => (
+              <tr class="link" data-href={clinicUrl(d)}>
+                <td>{specBySlug(d.spec).name}</td>
+                <td><div class="doc"><img src={d.photo} alt="" loading="lazy" /><div><a href={clinicUrl(d)}>{d.name}</a><small>{d.clinic}</small></div></div></td>
+                <td class="num"><Stars value={d.rating} sm /> <small>({d.reviews})</small></td>
+                <td><a class="btn-sm" href={clinicUrl(d)}>Profile</a></td>
+              </tr>
+            ))}</tbody>
+          </table>
+          <OsmMap lat={c.lat} lon={c.lon} zoom={11} title={`Map of ${c.name}`} />
+          <h2 class="h2">General information</h2>
+          <div class="icons4">{INFO.map(([ic, label], i) => <div><Icon name={ic} />{label}<b>{c.ratings[i]}</b></div>)}</div>
+          <dl class="dlist">
+            <dt>Province</dt><dd>{c.province}</dd>
+            <dt>Type</dt><dd>{groupLabel}</dd>
+            <dt>Population</dt><dd>About {c.pop}</dd>
+            <dt>Airport</dt><dd>{c.airport}</dd>
+            <dt>Best time to visit</dt><dd>{c.best}</dd>
+            <dt>Time zone</dt><dd>UTC+8</dd>
+          </dl>
+        </section>
+
+        <section id="travel">
+          <h2 class="h2">Embassy and consulates</h2>
+          <p>{c.consulate} Keep a copy of your passport and the contact details of your embassy with you.</p>
+          <h2 class="h2">Safety tips</h2>
+          <ul class="check blue">
+            <li>{c.name} is generally safe; take normal care with belongings in crowded places.</li>
+            <li>Use licensed taxis or DiDi; avoid unofficial drivers at stations.</li>
+            <li>Carry your passport: hotels and hospitals need it for registration.</li>
+            <li>Save your coordinator’s number and the hospital address in Chinese.</li>
+            <li>Tap water is not for drinking; bottled water is cheap everywhere.</li>
+          </ul>
+          <h2 class="h2">Arriving and entry</h2>
+          <table class="tbl"><thead><tr><th>Route</th><th>How</th><th>Hours</th></tr></thead><tbody>{c.crossing.map((r) => <tr><td><b>{r[0]}</b></td><td>{r[1]}</td><td>{r[2]}</td></tr>)}</tbody></table>
+          <p class="small muted">Visa and entry rules change; check the current requirements for your nationality before you travel.</p>
+          <h3 class="h3">Arriving by land</h3>
+          <table class="tbl"><thead><tr><th>From</th><th>Distance</th><th>Travel time</th></tr></thead><tbody>{c.neighbors.map((n) => <tr><td>{n[0]}</td><td>{n[1]}</td><td>{n[2]}</td></tr>)}</tbody></table>
+          <h3 class="h3">How to move around</h3>
+          <p>{c.move}</p>
+          <h3 class="h3">Arriving by air</h3>
+          <p>{c.airport}. Common international routes:</p>
+          <ul class="check" style="columns:2">{c.flights.map((f) => <li>{f}</li>)}</ul>
+          <h3 class="h3">Where to stay</h3>
+          <p>Hotels and serviced apartments near the hospital districts ({c.districts.join(', ')}) cost about <b>USD {c.stay[0]} - {c.stay[1]}</b> a night. We book rooms close to your clinic.</p>
+        </section>
+
+        <section id="todo">
+          <h2 class="h2">Additional information</h2>
+          <h3 class="h3">Attractions</h3>
+          <div class="grid3">{c.attractions.slice(0, 3).map((a, i) => <figure class="ph" style="margin:0"><img src={`/demo/places/${c.slug}-${i + 1}.jpg`} alt={a[0]} loading="lazy" /><figcaption><b>{a[0]}</b></figcaption></figure>)}</div>
+          <ul class="body" style="margin-top:12px">{c.attractions.map((a) => <li><b>{a[0]}:</b> {a[1]}</li>)}</ul>
+          <h3 class="h3">Places you can drive to</h3>
+          <table class="tbl"><thead><tr><th>Destination</th><th>Travel time</th></tr></thead><tbody>{c.daytrips.map((t) => <tr><td>{t[0]}</td><td>{t[1]}</td></tr>)}</tbody></table>
+          <h3 class="h3">Food</h3>
+          <p>{c.food}</p>
+          <h2 class="h2">Events</h2>
+          <div class="grid4">{c.events.map((e) => (
+            <div class="ecard"><img src={`/demo/events/${e[1]}.jpg`} alt="" loading="lazy" /><div><b>{e[0]}</b><span>{EVENT_LABEL[e[1]] ?? 'Event'}</span><span><Icon name="calendar" size={12} /> {e[2]}</span><span><Icon name="pin" size={12} /> {e[3]}</span></div></div>
+          ))}</div>
+          <p class="small muted" style="margin-top:6px">Typical dates; confirm before you travel. Event photos are illustrative.</p>
+        </section>
+        <p style="margin-top:18px"><a class="pill" href={`/blog/medical-travel-guide-${c.slug}`}>Read our {c.name} travel guide</a></p>
+        <NewsList title="Recent articles" n={2} />
+      </div>
+      <aside class="r">
+        <div class="box"><h4>{c.name} medical specialties</h4><ul>{specs.map(({ s, n }) => <li><a href={`/specialties/${s.slug}`}>{s.name}</a><em>{n}</em></li>)}</ul></div>
+        <div class="box"><h4>City advantages</h4><div class="pad"><ul class="check">{c.advantages.map((a) => <li>{a}</li>)}</ul></div></div>
+        {revs.length > 0 && <div class="box"><h4>Patient reviews</h4><div class="pad" style="display:grid;gap:10px">{revs.map((r) => <MiniReview r={r} />)}</div></div>}
+        <Ad kind={0} />
+      </aside>
+    </div>
+  </div>
+</Site>

@@ -1,0 +1,14 @@
+---
+import Site from '../../layouts/Site.astro';
+import TestiShell from '../../components/mx/TestiShell.astro';
+import { SPECIALTIES } from '../../data/cn';
+const imgs = SPECIALTIES.flatMap((s) => [[`/demo/specialties/${s.slug}.jpg`, s.name, s.slug], [`/demo/clinics/${s.slug}-1.jpg`, `${s.name} clinic`, s.slug]]);
+---
+<Site title="Patient testimonials and illustrative images" nav="/testimonials">
+  <div class="container page">
+    <TestiShell tab="images" title="Testimonials">
+      <p>Illustrative images of the treatments and clinic settings in our network, by specialty.</p>
+      <div class="grid3">{imgs.map(([src, cap, slug]) => <a class="ph" href={`/specialties/${slug}`} style="color:inherit"><img src={src} alt="" loading="lazy" /><figcaption>{cap} · illustrative image</figcaption></a>)}</div>
+    </TestiShell>
+  </div>
+</Site>

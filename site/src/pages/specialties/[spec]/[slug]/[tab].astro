@@ -1,0 +1,11 @@
+---
+import Site from '../../../../layouts/Site.astro';
+import ClinicPage from '../../../../components/mx/ClinicPage.astro';
+import { DOCTORS, cityBySlug, specBySlug, type Doctor } from '../../../../data/cn';
+export const getStaticPaths = () => DOCTORS.flatMap((d) => (['doctor', 'procedures', 'testimonials', 'services'] as const).map((tab) => ({ params: { spec: d.spec, slug: d.slug, tab }, props: { d, tab } })));
+const { d, tab } = Astro.props as { d: Doctor; tab: 'doctor' | 'procedures' | 'testimonials' | 'services' };
+const label = { doctor: d.name, procedures: 'Procedures and prices', testimonials: 'Patient reviews', services: 'Services' }[tab];
+---
+<Site title={`${label} · ${d.clinic}, ${cityBySlug(d.city).name}`} nav="/specialties" description={`${d.clinic}: ${label.toLowerCase()}. Demo profile of a ${specBySlug(d.spec).doctor}.`}>
+  <div class="container page" style="padding-top:0"><ClinicPage d={d} tab={tab} /></div>
+</Site>

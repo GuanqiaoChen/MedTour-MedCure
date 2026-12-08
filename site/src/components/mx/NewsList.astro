@@ -1,0 +1,20 @@
+---
+import { recent } from '../../data/cn/blog';
+import { longDate } from '../../data/cn';
+interface Props { title?: string; n?: number; skip?: string }
+const { title = 'Recent news', n = 2, skip } = Astro.props;
+---
+<section class="news">
+  <h2 class="h2">{title}</h2>
+  {recent(n, skip).map((a) => (
+    <div class="news-item">
+      <div>
+        <h5><a href={`/blog/${a.slug}`}>{a.title}</a></h5>
+        <p>{a.excerpt}</p>
+        <small>{longDate(a.date)} · <a href={`/blog/${a.slug}`}>Go to article</a></small>
+      </div>
+      <a href={`/blog/${a.slug}`}><img src={a.image} alt="" loading="lazy" /></a>
+    </div>
+  ))}
+  <p style="margin-top:14px"><a class="pill" href="/blog">See all news</a></p>
+</section>

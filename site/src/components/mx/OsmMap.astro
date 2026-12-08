@@ -1,0 +1,8 @@
+---
+interface Props { lat: number; lon: number; zoom?: number; title: string; h?: number; marker?: boolean }
+const { lat, lon, zoom = 12, title, h = 280, marker = true } = Astro.props;
+const d = 0.6 / Math.pow(2, zoom - 10);
+const bbox = [lon - d * 1.6, lat - d, lon + d * 1.6, lat + d].map((n) => n.toFixed(4)).join('%2C');
+---
+<iframe class="map" style={`height:${h}px`} title={title} loading="lazy" src={`https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik${marker ? `&marker=${lat}%2C${lon}` : ''}`}></iframe>
+<p class="small muted" style="margin-top:4px">Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</p>

@@ -1,0 +1,24 @@
+---
+// Row of the reviews panel: reviewer and stars on the left, the full review on the right.
+import Stars from './Stars.astro';
+import Avatar from './Avatar.astro';
+import { mdy, doctorById, specBySlug, clinicUrl, type Review } from '../../data/cn';
+interface Props { r: Review }
+const { r } = Astro.props;
+const d = r.doctor ? doctorById(r.doctor) : null;
+const proc = r.spec && r.proc ? specBySlug(r.spec).procedures.find((p) => p.slug === r.proc) : null;
+---
+<article class="revrow" id={r.id}>
+  <div class="left">
+    <Avatar name={r.name} src={r.avatar} />
+    <b>{r.name}</b>
+    <span>{r.from}</span>
+    <Stars value={r.rating} sm />
+    <span>{mdy(r.date)}</span>
+  </div>
+  <div>
+    <p>{r.text}</p>
+    {d && <div class="about">{proc?.name} with <a href={clinicUrl(d)}>{d.name}</a>, {d.clinic}</div>}
+    {!d && <div class="about">About our patient coordination service</div>}
+  </div>
+</article>

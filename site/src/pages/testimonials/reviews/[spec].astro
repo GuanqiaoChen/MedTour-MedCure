@@ -1,0 +1,8 @@
+---
+import Site from '../../../layouts/Site.astro';
+import ReviewsList from '../../../components/mx/ReviewsList.astro';
+import { SPECIALTIES, reviewsBySpec, type Specialty } from '../../../data/cn';
+export const getStaticPaths = () => SPECIALTIES.map((s) => ({ params: { spec: s.slug }, props: { s } }));
+const { s } = Astro.props as { s: Specialty };
+---
+<Site title={`${s.name} reviews`} nav="/testimonials"><div class="container page"><ReviewsList list={reviewsBySpec(s.slug)} spec={s.slug} title={`${s.name} reviews`} /></div></Site>

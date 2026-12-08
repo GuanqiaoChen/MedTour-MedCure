@@ -1,0 +1,44 @@
+---
+import Site from '../../layouts/Site.astro';
+import SpecSidebar from '../../components/mx/SpecSidebar.astro';
+import RightRail from '../../components/mx/RightRail.astro';
+import { SPECIALTIES, doctorsBySpec, save, usd } from '../../data/cn';
+const rows = SPECIALTIES.map((s) => ({ s, n: doctorsBySpec(s.slug).length, from: Math.min(...s.procedures.map((p) => p.cn)), max: Math.max(...s.procedures.map(save)) }));
+---
+<Site title="Medical specialties in China" description="Compare 23 medical specialties in China: verified doctors, indicative prices, savings and locations.">
+  <div class="container page">
+    <div class="cols">
+      <aside class="l"><SpecSidebar /></aside>
+      <div class="body">
+        <h1 class="p-title">Medical specialties in China</h1>
+        <p class="just">China’s top-tier hospitals treat more patients each year than almost anywhere in the world. That experience, combined with modern equipment and prices far below those in the US, Europe or the Gulf, makes China one of the most practical destinations for medical care. We review doctors and clinics in {SPECIALTIES.length} specialties so you can compare prices, read patient reviews and contact the right specialist directly.</p>
+        <div class="figure"><img src="/media/img/surgeons.jpg" alt="Surgical team in an operating room" /><span class="label">Verified specialists</span></div>
+        <p><b>Part of our verification process includes:</b></p>
+        <ul class="check blue">
+          <li>Valid medical license and specialist certification</li>
+          <li>At least eight years of experience in the specialty</li>
+          <li>Practice in a licensed hospital or clinic meeting national standards</li>
+          <li>Interpreter and international patient support</li>
+          <li>Transparent written quotes</li>
+          <li>Patient feedback reviewed every year</li>
+        </ul>
+        <h2 class="h2">All specialties at a glance</h2>
+        <table class="tbl">
+          <thead><tr><th>Specialty</th><th>Doctors</th><th>Treatments</th><th>From</th><th>Save up to</th></tr></thead>
+          <tbody>{rows.map(({ s, n, from, max }) => (
+            <tr class="link" data-href={`/specialties/${s.slug}`}><td><a href={`/specialties/${s.slug}`}>{s.name}</a></td><td>{n}</td><td>{s.procedures.length}</td><td class="num">{usd(from)}</td><td class="save">{max}%</td></tr>
+          ))}</tbody>
+        </table>
+        <h2 class="h2">Advantages of Medical Tourism in China</h2>
+        <h3 class="h3">Prices</h3><p class="just">Treatment typically costs 50 - 80% less than self-pay prices in the US. Even with flights and a hotel, most patients save thousands of dollars.</p>
+        <h3 class="h3">High-quality hospitals</h3><p class="just">Grade 3A hospitals are China’s highest tier, with national quality standards, large specialist teams and research programs.</p>
+        <h3 class="h3">No waiting</h3><p class="just">Consultations, tests and checkups can usually be booked within 72 hours of arrival, and many outpatient procedures are done the same week.</p>
+        <h3 class="h3">Quality and technology</h3><p class="just">Robotic surgery, proton therapy, PET-MR, femtosecond lasers and other advanced equipment are widely available.</p>
+        <h3 class="h3">Location</h3><p class="just">Direct flights connect Beijing, Shanghai, Guangzhou, Shenzhen and Chengdu with every continent, and Shenzhen is 20 minutes from Hong Kong by train.</p>
+        <h3 class="h3">Personal attention</h3><p class="just">A coordinator and interpreter accompany you from the airport to every appointment, and doctors follow up online after you return home.</p>
+        <h3 class="h3">The food and culture</h3><p class="just">From Sichuan hotpot to Cantonese dim sum, and from the Great Wall to the beaches of Hainan, recovery can be part of the journey.</p>
+      </div>
+      <aside class="r"><RightRail /></aside>
+    </div>
+  </div>
+</Site>

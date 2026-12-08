@@ -1,0 +1,9 @@
+---
+import Site from '../../layouts/Site.astro';
+import OnlineList from '../../components/mx/OnlineList.astro';
+import { DOCTORS } from '../../data/cn';
+const all = DOCTORS.filter((d) => d.online).sort((a, b) => b.reviews - a.reviews || b.rating - a.rating || a.id.localeCompare(b.id));
+---
+<Site title="Online consultation with doctors in China" description="Video consultations with verified doctors in China, with an interpreter.">
+  <div class="container page"><OnlineList docs={all.slice(0, 10)} page={1} pages={Math.ceil(all.length / 10)} /></div>
+</Site>

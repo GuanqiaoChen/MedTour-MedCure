@@ -1,0 +1,53 @@
+---
+import Site from '../layouts/Site.astro';
+import Ad from '../components/mx/Ad.astro';
+import { CITIES } from '../data/cn';
+const SECTIONS: [string, string, [string, string[]][]][] = [
+  ['general', 'General information', [
+    ['About China', ['Official name: People’s Republic of China', 'Capital: Beijing', 'Population: about 1.4 billion', 'Language: Mandarin Chinese; English is common in international hospitals and hotels', 'Time zone: UTC+8 across the whole country', 'Electricity: 220 V, plug types A, C and I']],
+    ['Health care', ['Grade 3A hospitals are the highest tier, with large specialist teams', 'International departments offer English-speaking staff and private rooms', 'Prices are typically 50 - 80% below US self-pay prices', 'Pharmacies are everywhere; bring prescriptions for your own medicines']],
+    ['Climate', ['North: cold, dry winters and hot summers', 'South: mild winters and humid summers', 'Hainan: tropical all year', 'Spring and autumn are the best seasons in most cities']],
+  ]],
+  ['arriving', 'Arriving', [
+    ['Visas', ['Many nationalities can enter visa-free for short stays', '240-hour visa-free transit for eligible travelers going on to a third country', 'Hainan offers visa-free entry for many nationalities', 'Hospitals can issue invitation letters for medical visas', 'Always check current rules before booking']],
+    ['Airports', ['Direct long-haul flights to Beijing, Shanghai, Guangzhou, Shenzhen and Chengdu', 'Hong Kong and Macau connect to Shenzhen and Zhuhai in minutes', 'High-speed rail links most major cities']],
+  ]],
+  ['currency', 'Currency', [
+    ['Money', ['Currency: Chinese yuan (CNY, also called RMB)', 'Alipay and WeChat Pay accept foreign Visa and Mastercard', 'Hospitals accept international cards and bank transfers', 'Carry some cash for small shops and taxis', 'Keep itemized invoices for insurance claims']],
+  ]],
+  ['safety', 'Safety tips', [
+    ['Staying safe', ['China’s cities have low street crime; take normal care in crowds', 'Use licensed taxis or ride-hailing apps', 'Carry your passport for hotel and hospital registration', 'Drink bottled water', 'Save the address of your hotel and hospital in Chinese', 'Emergency numbers: 120 ambulance, 110 police, 119 fire']],
+  ]],
+];
+---
+<Site title="Visit China for medical care" nav="/china" description="Medical travel to China: visas, arriving, money and safety tips.">
+  <section class="hero photo" style="background-image:url(/media/img/li-river.jpg);height:260px">
+    <div class="container"><h1 style="font-size:40px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5);margin:0;position:relative">Visit China!</h1><p style="color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.5);position:relative">World-class hospitals, ancient culture and modern cities.</p></div>
+  </section>
+  <div class="container page">
+    <div class="cols rt">
+      <div class="body">
+        <div class="stats3"><div><b>{CITIES.length}</b><span>medical travel destinations</span></div><div><b>1,600+</b><span>Grade 3A hospitals nationwide</span></div><div><b>240 h</b><span>visa-free transit for eligible travelers</span></div></div>
+        <nav class="tabs blue" id="ctabs">{SECTIONS.map(([k, l], i) => <a href={`#${k}`} data-k={k} class:list={{ on: i === 0 }}>{l}</a>)}</nav>
+        {SECTIONS.map(([k, , groups], i) => (
+          <section id={k} data-sec={k} hidden={i !== 0}>
+            {groups.map(([h, items]) => (<><h2 class="h2">{h}</h2><ul class="check blue">{items.map((x) => <li>{x}</li>)}</ul></>))}
+          </section>
+        ))}
+        <h2 class="h2">Popular destinations</h2>
+        <div class="grid4">{CITIES.slice(0, 8).map((c) => <a class="ecard" href={`/locations/${c.slug}`} style="color:inherit"><img src={c.photo ?? `/demo/places/${c.slug}-main.jpg`} alt="" loading="lazy" /><div><b>{c.name}</b><span>{c.tagline}</span></div></a>)}</div>
+        <p style="margin-top:14px"><a class="pill" href="/locations">See all {CITIES.length} locations</a></p>
+      </div>
+      <aside class="r"><Ad kind={3} /><Ad kind={0} /></aside>
+    </div>
+  </div>
+  <script>
+    const tabs = document.querySelectorAll<HTMLAnchorElement>('#ctabs a');
+    const show = (k: string) => {
+      tabs.forEach((t) => t.classList.toggle('on', t.dataset.k === k));
+      document.querySelectorAll<HTMLElement>('[data-sec]').forEach((s) => (s.hidden = s.dataset.sec !== k));
+    };
+    tabs.forEach((t) => t.addEventListener('click', (e) => { e.preventDefault(); show(t.dataset.k!); history.replaceState(null, '', '#' + t.dataset.k); }));
+    if (location.hash && document.querySelector(`[data-sec="${location.hash.slice(1)}"]`)) show(location.hash.slice(1));
+  </script>
+</Site>

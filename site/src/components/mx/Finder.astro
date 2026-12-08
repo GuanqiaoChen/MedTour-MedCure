@@ -1,0 +1,48 @@
+---
+// Hero search: clinical search (condition, checkup, treatment, doctor) plus the specialty and location selects.
+import Icon from './Icon.astro';
+import { SPECIALTIES, CITIES } from '../../data/cn';
+interface Props { q?: string }
+const { q = '' } = Astro.props;
+---
+<form class="finder" action="/search" method="get" id="finder" autocomplete="off" role="search">
+  <div class="q">
+    <label class="field"><Icon name="search" /><span class="sr">Condition, checkup or treatment</span>
+      <input name="q" value={q} placeholder="Condition, checkup or treatment (e.g. fracture, dental implant)" aria-autocomplete="list" aria-controls="suggest" />
+    </label>
+    <div class="suggest" id="suggest" role="listbox"></div>
+  </div>
+  <label class="field sel"><span class="sr">Search speciality</span>
+    <select name="spec"><option value="">Search speciality</option>{SPECIALTIES.map((s) => <option value={s.slug}>{s.name}</option>)}</select>
+  </label>
+  <label class="field sel"><span class="sr">Search location</span>
+    <select name="city"><option value="">Search location</option>{CITIES.map((c) => <option value={c.slug}>{c.name}</option>)}</select>
+  </label>
+  <div class="go"><button class="btn-blue" type="submit">Search <Icon name="arrow" /></button></div>
+</form>
+<script>
+  import { loadIndex, rank, mark, type Item } from '../../scripts/search';
+  const form = document.getElementById('finder') as HTMLFormElement;
+  const input = form.querySelector('input[name=q]') as HTMLInputElement;
+  const box = document.getElementById('suggest')!;
+  let list: Item[] = [], act = -1;
+  const render = () => {
+    box.innerHTML = list.map((it, i) => `<a href="${it.u}" role="option" class="${i === act ? 'act' : ''}"><span>${mark(it.t, input.value)}</span><em>${it.k} · ${it.s}</em></a>`).join('');
+    box.classList.toggle('open', list.length > 0);
+  };
+  input.addEventListener('focus', () => loadIndex());
+  input.addEventListener('input', async () => { list = rank(await loadIndex(), input.value).slice(0, 8); act = -1; render(); });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); act = (act + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % Math.max(list.length, 1); render(); }
+    if (e.key === 'Escape') { list = []; render(); }
+  });
+  document.addEventListener('click', (e) => { if (!form.contains(e.target as Node)) box.classList.remove('open'); });
+  form.addEventListener('submit', (e) => {
+    const spec = (form.elements.namedItem('spec') as HTMLSelectElement).value, city = (form.elements.namedItem('city') as HTMLSelectElement).value;
+    const q = input.value.trim();
+    if (act >= 0 && list[act]) { e.preventDefault(); location.href = list[act].u; return; }
+    if (!q && spec && !city) { e.preventDefault(); location.href = `/specialties/${spec}`; return; }
+    if (!q && city && !spec) { e.preventDefault(); location.href = `/locations/${city}`; return; }
+    if (!q && !spec && !city) { e.preventDefault(); input.focus(); }
+  });
+</script>

@@ -1,0 +1,18 @@
+---
+interface Props { page: number; pages: number; base: string; first?: string }
+const { page, pages, base, first = base } = Astro.props;
+const url = (n: number) => (n === 1 ? first : `${base}/page/${n}`);
+const nums = Array.from({ length: pages }, (_, i) => i + 1).filter((n) => n === 1 || n === pages || Math.abs(n - page) <= 2);
+---
+{pages > 1 && (
+  <nav class="pager" aria-label="Pages">
+    {page > 1 && <a href={url(page - 1)} aria-label="Previous">&laquo;</a>}
+    {nums.map((n, i) => (
+      <>
+        {i > 0 && n - nums[i - 1] > 1 && <span>…</span>}
+        {n === page ? <span class="on">{n}</span> : <a href={url(n)}>{n}</a>}
+      </>
+    ))}
+    {page < pages && <a href={url(page + 1)} aria-label="Next">&raquo;</a>}
+  </nav>
+)}

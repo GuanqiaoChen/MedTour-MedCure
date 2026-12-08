@@ -1,0 +1,13 @@
+---
+// House promotions in the right rail, where the reference shows banners.
+interface Props { kind?: number }
+const ADS = [
+  { img: '/media/img/hospital-lobby.jpg', b: 'Free quote in 24 hours', s: 'Send your reports. A specialist replies within 72 hours.', cta: 'Get a quote', href: '/contact' },
+  { img: '/media/img/radiology-review.jpg', b: 'Executive checkup from USD 1,800', s: 'One morning, results in English.', cta: 'See packages', href: '/store' },
+  { img: '/media/img/doctors-consult.jpg', b: 'Talk to a doctor online', s: 'Video consultations with an interpreter.', cta: 'Book online', href: '/online-consultation' },
+  { img: '/media/img/shanghai-bund-night.jpg', b: 'Seen within 72 hours', s: 'No waiting lists. Airport pickup and interpreter included.', cta: 'How it works', href: '/services' },
+];
+const { kind = 0 } = Astro.props;
+const a = ADS[kind % ADS.length];
+---
+<a class="ad" href={a.href}><img src={a.img} alt="" loading="lazy" /><div><b>{a.b}</b><span>{a.s}</span><i>{a.cta}</i></div></a>

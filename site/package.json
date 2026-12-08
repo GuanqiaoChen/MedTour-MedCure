@@ -11,6 +11,8 @@
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
+    "@fontsource/libre-baskerville": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1",
     "astro": "^5.18.2",
     "cobe": "^2.1.0",
     "geist": "^1.9.2",

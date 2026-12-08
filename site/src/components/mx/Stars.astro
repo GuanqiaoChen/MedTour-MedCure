@@ -1,0 +1,8 @@
+---
+import Icon from './Icon.astro';
+interface Props { value: number; sm?: boolean }
+const { value, sm } = Astro.props;
+---
+<span class:list={['stars', { sm }]} role="img" aria-label={`${value} out of 5 stars`}>
+  {[1, 2, 3, 4, 5].map((i) => <Icon name="star" class={i <= Math.round(value) ? '' : 'off'} />)}
+</span>

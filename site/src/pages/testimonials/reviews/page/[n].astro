@@ -1,0 +1,11 @@
+---
+import Site from '../../../../layouts/Site.astro';
+import ReviewsList from '../../../../components/mx/ReviewsList.astro';
+import { REVIEWS, type Review } from '../../../../data/cn';
+export const getStaticPaths = () => {
+  const pages = Math.ceil(REVIEWS.length / 25);
+  return Array.from({ length: pages - 1 }, (_, i) => ({ params: { n: String(i + 2) }, props: { list: REVIEWS.slice((i + 1) * 25, (i + 2) * 25), page: i + 2, pages } }));
+};
+const { list, page, pages } = Astro.props as { list: Review[]; page: number; pages: number };
+---
+<Site title={`Patient reviews · page ${page}`} nav="/testimonials"><div class="container page"><ReviewsList list={list} page={page} pages={pages} title="Patient reviews" /></div></Site>

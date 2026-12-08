@@ -1,0 +1,13 @@
+---
+import Stars from './Stars.astro';
+import Avatar from './Avatar.astro';
+import { mdy, type Review } from '../../data/cn';
+interface Props { r: Review; full?: boolean }
+const { r, full } = Astro.props;
+const text = full || r.text.length < 190 ? r.text : r.text.slice(0, 180).replace(/\s+\S*$/, '') + ' ...';
+---
+<article class="mini-rev" id={r.id}>
+  <Stars value={r.rating} sm />
+  <p>{text}</p>
+  <div class="who"><Avatar name={r.name} src={r.avatar} /><div><b>{r.name}</b><span>{r.from} · {mdy(r.date)}</span></div></div>
+</article>

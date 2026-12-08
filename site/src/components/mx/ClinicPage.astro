@@ -1,0 +1,175 @@
+---
+// Demo clinic profile with five tabs: Clinic, Doctor, Procedures, Testimonials, Services.
+import Icon from './Icon.astro';
+import Stars from './Stars.astro';
+import Monogram from './Monogram.astro';
+import MiniReview from './MiniReview.astro';
+import OsmMap from './OsmMap.astro';
+import Ad from './Ad.astro';
+import { SITE } from '../../config/site';
+import { SPECIALTIES, CITIES, cityBySlug, specBySlug, doctorsBySpec, reviewsByDoctor, clinicUrl, clinicPrice, save, usd, cap, type Doctor } from '../../data/cn';
+interface Props { d: Doctor; tab: 'clinic' | 'doctor' | 'procedures' | 'testimonials' | 'services' }
+const { d, tab } = Astro.props;
+const s = specBySlug(d.spec);
+const city = cityBySlug(d.city);
+const revs = reviewsByDoctor(d.id);
+const focus = s.procedures.filter((p) => d.focus.includes(p.slug));
+const others = doctorsBySpec(s.slug).filter((x) => x.id !== d.id).sort((a, b) => (a.city === d.city ? -1 : 0) - (b.city === d.city ? -1 : 0) || b.rating - a.rating).slice(0, 8);
+const docTerm = cap(s.doctor);
+const TABS: [Props['tab'], string][] = [['clinic', 'Clinic'], ['doctor', docTerm], ['procedures', 'Procedures'], ['testimonials', 'Testimonials'], ['services', 'Services']];
+const he = d.gender === 'f' ? 'She' : 'He';
+const ICONS = ['tooth', 'heart', 'eye', 'bone', 'lab', 'steth', 'shield', 'doctor'];
+---
+<form class="searchbar" action="/search" method="get">
+  <div class="container" style="padding:0">
+    <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px">
+      <label class="field sel"><span class="sr">City</span><select name="city"><option value="">Select a city</option>{CITIES.map((c) => <option value={c.slug} selected={c.slug === d.city}>{c.name}</option>)}</select></label>
+      <label class="field sel"><span class="sr">Specialty</span><select name="spec"><option value="">Select a specialty</option>{SPECIALTIES.map((x) => <option value={x.slug} selected={x.slug === d.spec}>{x.name}</option>)}</select></label>
+      <button class="btn-blue" type="submit">Search</button>
+    </div>
+  </div>
+</form>
+<div class="cols rt">
+  <div class="body">
+    <p class="crumbs"><a href="/specialties">Specialties</a> › <a href={`/specialties/${s.slug}`}>{s.name}</a> › <a href={`/locations/${city.slug}`}>{city.name}</a> › {d.clinic}</p>
+    <div class="clinic-head">
+      <Monogram name={d.clinic} kind={s.noun} />
+      <div>
+        <h1 class="p-title" style="margin:0">{d.clinic} <span class="demo-flag">DEMO PROFILE · FICTIONAL</span></h1>
+        <div style="font-size:17px">Contact the {s.doctor} in {city.name}</div>
+        <div class="contact-ico">
+          <a href={`tel:${SITE.phone.replace(/\s/g, '')}`} title="Phone"><Icon name="phone" /></a>
+          <a href={`/contact?doctor=${d.id}`} title="Message"><Icon name="chat" /></a>
+          <a href={`mailto:${SITE.email}?subject=${encodeURIComponent(d.clinic)}`} title="Email"><Icon name="mail" /></a>
+          <a href={`${clinicUrl(d)}#map`} title="Map"><Icon name="map" /></a>
+        </div>
+      </div>
+      <div class="verified"><div class="seal">Verified<b>{d.verified}</b>MedTour</div><Stars value={d.rating} sm /> {d.rating.toFixed(1)} ({d.reviews})</div>
+    </div>
+    <nav class="tabs">{TABS.map(([k, label]) => <a href={clinicUrl(d, k === 'clinic' ? '' : k)} class:list={{ on: k === tab }}>{label}</a>)}</nav>
+
+    {tab === 'clinic' && (
+      <>
+        <dl class="dlist">
+          <dt>Phone</dt><dd><a href={`tel:${SITE.phone.replace(/\s/g, '')}`}>{SITE.phone}</a> (international patient line)</dd>
+          <dt>Address</dt><dd>{d.address}</dd>
+          <dt>Hours</dt><dd>{d.hours}</dd>
+          <dt>Time zone</dt><dd>UTC+8 (China Standard Time)</dd>
+        </dl>
+        <p class="just">{d.clinic} is a {s.clinic} in {d.district}, {city.name}, led by {d.name}. The clinic focuses on {focus.map((p) => p.name.toLowerCase()).join(', ')} and receives international patients every week with interpreter support.</p>
+        <div class="infocard">
+          <dl>
+            <dt>License</dt><dd>Demo record — real profiles show the license number</dd>
+            <dt>Years of experience</dt><dd>{d.years} years</dd>
+            <dt>Number of procedures</dt><dd>{d.performed}</dd>
+            <dt>Languages</dt><dd>{d.languages.join(', ')}</dd>
+            <dt>First appointment cost</dt><dd>{d.firstCost ? usd(d.firstCost) : 'Free'}</dd>
+            <dt>Technology use</dt><dd>{s.tech.join(', ')}</dd>
+            <dt>Additional services</dt><dd><ul class="check blue" style="margin:0">{d.services.map((x) => <li>{x}</li>)}</ul></dd>
+            <dt>Waiting period</dt><dd>No waiting period — appointments within 72 hours</dd>
+          </dl>
+        </div>
+        <div class="grid3">{d.photos.map((src) => <figure class="ph" style="margin:0"><img src={src} alt="" loading="lazy" /><figcaption>Illustrative image</figcaption></figure>)}</div>
+        <h2 class="h2" id="map">Location</h2>
+        <OsmMap lat={city.lat} lon={city.lon} zoom={11} marker={false} title={`Map of ${city.name}`} />
+        <p class="small muted">Demo profile: the map shows the city area, not a clinic address.</p>
+        <h2 class="h2">Testimonials</h2>
+        <div class="grid3">{revs.slice(0, 3).map((r) => <MiniReview r={r} />)}</div>
+        {!revs.length && <p>No reviews yet. Be the first to share your experience.</p>}
+        <p style="margin-top:14px;display:flex;gap:10px"><a class="pill" href={clinicUrl(d, 'testimonials')}>See more reviews</a><a class="pill" href={`/submit-review?doctor=${d.id}`}>Write a review</a></p>
+      </>
+    )}
+
+    {tab === 'doctor' && (
+      <>
+        <div style="display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center">
+          <img class="docpic" src={d.photo} alt={d.name} width="170" height="170" />
+          <div>
+            <h2 class="p-title" style="font-size:24px">{d.name}</h2>
+            <div class="b blue">{d.title} · {docTerm}</div>
+            <div><Stars value={d.rating} sm /> {d.rating.toFixed(1)} · {d.reviews} reviews</div>
+            <div class="small" style="margin-top:6px"><b>Languages:</b> {d.languages.join(', ')} · <b>Online consultation:</b> {d.online ? usd(d.onlineCost) : 'In person only'}</div>
+          </div>
+        </div>
+        <h3 class="h2">About {d.name}</h3>
+        {d.bio.map((b) => <p class="just">{b}</p>)}
+        <h3 class="h2">Education and certifications</h3>
+        <div class="grid2">
+          <div><b>Education</b><ul class="check blue">{d.education.map((x) => <li>{x}</li>)}</ul></div>
+          <div><b>Certifications</b><ul class="check blue">{d.certs.map((x) => <li>{x}</li>)}</ul></div>
+        </div>
+        <h3 class="h2">Areas of focus</h3>
+        <ul class="check">{focus.map((p) => <li><a href={`/specialties/${s.slug}/${p.slug}`}>{p.name}</a></li>)}</ul>
+        <h3 class="h2">Testimonials</h3>
+        <div class="grid3">{revs.slice(0, 3).map((r) => <MiniReview r={r} />)}</div>
+        <p style="margin-top:14px"><a class="pill solid" href={`/contact?doctor=${d.id}`}>Schedule an appointment</a></p>
+      </>
+    )}
+
+    {tab === 'procedures' && (
+      <div class="cols two narrow">
+        <aside>
+          <div class="side-title" style="font-size:17px">Most popular procedures</div>
+          <ul class="acc">{s.procedures.map((p) => <li class:list={{ on: d.focus[0] === p.slug }}><a href={`/specialties/${s.slug}/${p.slug}`}>{p.name}</a></li>)}</ul>
+        </aside>
+        <div>
+          <h2 class="h2" style="margin-top:0">{focus[0].name} at {d.clinic}</h2>
+          <div class="figure"><img src={`/demo/specialties/${s.slug}.jpg`} alt="" /></div>
+          <p class="just">{focus[0].desc} {he} has performed {d.performed} procedures in {s.noun} over {d.years} years.</p>
+          <h3 class="h3">Most requested {s.noun} services</h3>
+          <div class="svc-grid">{s.procedures.slice(0, 8).map((p, i) => <a href={`/specialties/${s.slug}/${p.slug}`}><Icon name={ICONS[i % ICONS.length]} /><b>{p.name}</b>{usd(clinicPrice(d, p))}</a>)}</div>
+          <table class="tbl">
+            <thead><tr><th>Procedure</th><th>Clinic price</th><th>US price</th><th>Savings</th><th>Stay</th></tr></thead>
+            <tbody>{s.procedures.map((p) => <tr><td>{p.name}</td><td class="num"><b>{usd(clinicPrice(d, p))}</b></td><td class="num">{usd(p.us)}</td><td class="save">{Math.round((1 - clinicPrice(d, p) / p.us) * 100)}%</td><td>{p.stay}</td></tr>)}</tbody>
+          </table>
+          <p class="small muted">Prices are indicative and confirmed in a written quote after your records are reviewed.</p>
+        </div>
+      </div>
+    )}
+
+    {tab === 'testimonials' && (
+      <>
+        <p>{revs.length} reviews for {d.name} · average <b>{d.rating.toFixed(1)}</b> <Stars value={d.rating} sm /></p>
+        <div class="grid2">{revs.map((r) => <MiniReview r={r} full />)}</div>
+        {!revs.length && <p>No reviews yet.</p>}
+        <p style="margin-top:14px"><a class="pill solid" href={`/submit-review?doctor=${d.id}`}>Write a review</a></p>
+        <p class="small muted">Demo reviews: fictional samples for design preview.</p>
+      </>
+    )}
+
+    {tab === 'services' && (
+      <>
+        <h2 class="h2" style="margin-top:0">Why choose {d.clinic}?</h2>
+        <ul class="check">{[`${d.years} years of experience in ${s.noun}`, `${d.performed} procedures performed`, `Languages: ${d.languages.join(', ')}`, 'Appointments within 72 hours', 'Written quote before you travel'].map((x) => <li>{x}</li>)}</ul>
+        <h3 class="h3">Technology</h3>
+        <p>{s.tech.join(' · ')}</p>
+        <h3 class="h3">Doctor experience</h3>
+        <p class="just">{d.bio[1]}</p>
+        <h3 class="h3">Procedures</h3>
+        <div class="svc-grid">{s.procedures.map((p, i) => <a href={`/specialties/${s.slug}/${p.slug}`}><Icon name={ICONS[i % ICONS.length]} /><b>{p.name}</b>Save {save(p)}%</a>)}</div>
+        <h3 class="h3">What to expect</h3>
+        <ol class="body">
+          <li>Send your reports and questions; {d.name} reviews them within 72 hours.</li>
+          <li>Receive a written plan and quote, and book your flights.</li>
+          <li>We meet you at {city.airport.split(' (')[0].split(' and ')[0]} and take you to your hotel.</li>
+          <li>Consultation and tests, usually the day after you arrive.</li>
+          <li>Treatment and recovery with your interpreter and coordinator.</li>
+          <li>Fly home with English reports and online follow-up.</li>
+        </ol>
+        <h3 class="h3">What to do in {city.name}</h3>
+        <div class="grid3">{city.attractions.slice(0, 3).map((a, i) => <figure class="ph" style="margin:0"><img src={`/demo/places/${city.slug}-${i + 1}.jpg`} alt={a[0]} loading="lazy" /><figcaption><b>{a[0]}</b> — {a[1]}</figcaption></figure>)}</div>
+        <h3 class="h3">Clinic address</h3>
+        <p>{d.address} · {d.hours}</p>
+        <OsmMap lat={city.lat} lon={city.lon} zoom={11} marker={false} title={`Map of ${city.name}`} h={240} />
+      </>
+    )}
+  </div>
+  <aside class="r">
+    <div class="box">
+      <h4>Other {s.doctor}s</h4>
+      <ul>{others.map((o) => <li><a href={clinicUrl(o)}>{o.name}</a><em>{cityBySlug(o.city).name}</em></li>)}</ul>
+    </div>
+    <div class="box"><h4>Benefits</h4><div class="pad"><ul class="check">{s.benefits.map((b) => <li>{b}</li>)}<li>Interpreter at every appointment</li></ul></div></div>
+    <Ad kind={1} />
+  </aside>
+</div>

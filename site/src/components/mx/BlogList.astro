@@ -1,0 +1,46 @@
+---
+import Icon from './Icon.astro';
+import Pager from './Pager.astro';
+import { ARTICLES, KINDS, TOPICS, type Article } from '../../data/cn/blog';
+import { longDate } from '../../data/cn';
+interface Props { list: Article[]; page?: number; pages?: number; kind?: string; topic?: string }
+const { list, page = 1, pages = 1, kind = 'all', topic } = Astro.props;
+const tslug = (t: string) => 'topic-' + t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+---
+<nav class="tabs">{KINDS.map(([k, l, h]) => <a href={h} class:list={{ on: k === kind && !topic }}>{l}</a>)}</nav>
+<div class="cols two">
+  <aside class="l">
+    <div class="side-title">Topics</div>
+    <ul class="acc">{TOPICS.map((t) => <li class:list={{ on: t === topic }}><a href={`/blog/${tslug(t)}`}>{t}<em>{ARTICLES.filter((a) => a.topic === t).length}</em></a></li>)}</ul>
+  </aside>
+  <div>
+    <label class="field" style="max-width:420px;margin-bottom:6px"><Icon name="search" /><span class="sr">Search articles</span><input id="bq" placeholder="Search articles" /></label>
+    <div id="blist">
+      {list.map((a) => (
+        <article class="list-row" data-t={a.title.toLowerCase() + ' ' + a.excerpt.toLowerCase()}>
+          <div>
+            <h3><a href={`/blog/${a.slug}`}>{a.title}</a></h3>
+            <small>{longDate(a.date)} · {a.topic}{a.kind === 'videos' && ' · Video'}</small>
+            <p style="margin:0 0 6px;font-size:15px">{a.excerpt}</p>
+            <a href={`/blog/${a.slug}`} class="b">Go to article ›</a>
+          </div>
+          <a href={`/blog/${a.slug}`}><img src={a.image} alt="" loading="lazy" /></a>
+        </article>
+      ))}
+    </div>
+    <p id="bnone" hidden>No articles match your search.</p>
+    {kind === 'all' && !topic && <Pager page={page} pages={pages} base="/blog" />}
+  </div>
+</div>
+<section class="follow" style="margin-top:30px;border-radius:6px">
+  <h3>Follow our news</h3>
+  <p style="margin:0">Treatment guides, travel tips and patient stories every week. <a href="/contact?topic=newsletter" style="color:#fff;font-weight:700;text-decoration:underline">Subscribe</a></p>
+</section>
+<script>
+  const q = document.getElementById('bq') as HTMLInputElement;
+  q.addEventListener('input', () => {
+    const v = q.value.toLowerCase().trim(); let n = 0;
+    document.querySelectorAll<HTMLElement>('#blist .list-row').forEach((r) => { const ok = !v || r.dataset.t!.includes(v); r.hidden = !ok; if (ok) n++; });
+    document.getElementById('bnone')!.hidden = n > 0;
+  });
+</script>

@@ -1,0 +1,66 @@
+---
+import Site from '../layouts/Site.astro';
+import Finder from '../components/mx/Finder.astro';
+import Ad from '../components/mx/Ad.astro';
+import { FEATURED } from '../data/cn/conditions';
+---
+<Site title="Search doctors, treatments and conditions" description="Search by condition, checkup, treatment, specialty, doctor or city.">
+  <section class="searchbar"><div class="container"><Finder /></div></section>
+  <div class="container page" style="padding-top:4px">
+    <div class="cols rt">
+      <div>
+        <h1 class="p-title" id="st">Search</h1>
+        <p class="p-sub" id="ss">Search by condition (fracture, cataract), checkup, treatment, specialty, doctor or city.</p>
+        <div id="results"></div>
+        <div id="empty" hidden>
+          <p>No results. Try one of these:</p>
+          <ul class="check blue">{FEATURED.map(([t, h]) => <li><a href={h}>{t}</a></li>)}</ul>
+        </div>
+      </div>
+      <aside class="r"><Ad kind={0} /><Ad kind={2} /></aside>
+    </div>
+  </div>
+  <script>
+    import { loadIndex, rank, mark, type Item } from '../scripts/search';
+    const params = new URLSearchParams(location.search);
+    const q = (params.get('q') ?? '').trim(), spec = params.get('spec') ?? '', city = params.get('city') ?? '';
+    const form = document.getElementById('finder') as HTMLFormElement;
+    (form.elements.namedItem('q') as HTMLInputElement).value = q;
+    (form.elements.namedItem('spec') as HTMLSelectElement).value = spec;
+    (form.elements.namedItem('city') as HTMLSelectElement).value = city;
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    const stars = (r = 5) => '★★★★★'.slice(0, Math.round(r)).padEnd(5, '☆');
+    loadIndex().then((all: Item[]) => {
+      const out: string[] = [];
+      const hits = q ? rank(all, q) : [];
+      const cond = hits.find((h) => h.k === 'Condition' && hits.indexOf(h) < 3);
+      const specOf = (it?: Item) => it?.sp ?? (it?.k === 'Specialty' || it?.k === 'Checkup' ? it.u.split('/')[2] : '');
+      const focusSpec = spec || specOf(cond) || specOf(hits.find((h) => h.k === 'Specialty' || (h.k === 'Treatment' && hits.indexOf(h) === 0)));
+      const cityName = city ? all.find((i) => i.k === 'City' && i.u.endsWith('/' + city))?.t : '';
+      const specName = focusSpec ? all.find((i) => (i.k === 'Specialty' || i.k === 'Checkup') && i.u === `/specialties/${focusSpec}`)?.t : '';
+      document.getElementById('st')!.textContent = q ? `Results for “${q}”` : [specName, cityName].filter(Boolean).join(' in ') || 'Search';
+      document.title = `${document.getElementById('st')!.textContent} | MedTour MedCure`;
+      if (cond) {
+        const procs = (cond.p ?? []).map((slug) => all.find((i) => i.u.endsWith('/' + slug) && (i.k === 'Treatment' || i.k === 'Checkup'))).filter(Boolean) as Item[];
+        out.push(`<div class="infocard"><div class="h3" style="margin-top:0">${esc(cond.t)}</div><p style="margin:0 0 8px">${esc(cond.s)}. Recommended treatments:</p>
+          <table class="tbl"><thead><tr><th>Treatment</th><th>Specialty and price</th><th></th></tr></thead><tbody>${procs.map((p) => `<tr><td><a href="${p.u}">${esc(p.t)}</a></td><td>${esc(p.s)}</td><td><a class="btn-sm" href="${p.u}">Details</a></td></tr>`).join('')}</tbody></table>
+          <a class="pill" href="/specialties/${cond.sp}">${esc(specName ?? '')}: prices and all doctors</a></div>`);
+      }
+      const docs = all.filter((i) => i.k === 'Doctor' && (!focusSpec || i.sp === focusSpec) && (!city || i.c === city) && (focusSpec || city || hits.includes(i)));
+      if (docs.length) {
+        out.push(`<h2 class="h2">Doctors${specName ? ' · ' + esc(specName) : ''}${cityName ? ' · ' + esc(cityName) : ''} (${docs.length})</h2><table class="tbl"><thead><tr><th>Doctor</th><th>Specialty, city</th><th>Rating</th><th></th></tr></thead><tbody>${
+          docs.sort((a, b) => (b.r ?? 0) - (a.r ?? 0)).slice(0, 40).map((d) => `<tr class="link" onclick="location.href='${d.u}'"><td><div class="doc"><img src="${d.img}" alt="" loading="lazy"><div><a href="${d.u}">${esc(d.t)}</a><small>${esc((d.a ?? '').split(' ').slice(0, -1).join(' '))}</small></div></div></td><td>${esc(d.s)}</td><td class="num" style="color:#e0b800">${stars(d.r)} <small style="color:#666">(${d.n})</small></td><td><a class="btn-sm" href="${d.u}">Profile</a></td></tr>`).join('')
+        }</tbody></table>`);
+      }
+      const groups: [string, string][] = [['Checkup', 'Checkups'], ['Treatment', 'Treatments'], ['Specialty', 'Specialties'], ['Condition', 'Conditions'], ['City', 'Locations']];
+      for (const [k, label] of groups) {
+        const g = hits.filter((h) => h.k === k && h !== cond).slice(0, 12);
+        if (g.length) out.push(`<h2 class="h2">${label}</h2>${g.map((h) => `<div class="result"><span class="k">${h.k}</span><a class="t" href="${h.u}">${mark(h.t, q)}</a><p>${esc(h.s)}</p></div>`).join('')}`);
+      }
+      const total = new Set([...hits, ...docs]).size;
+      document.getElementById('ss')!.textContent = q || spec || city ? `${total} ${total === 1 ? 'result' : 'results'}` : document.getElementById('ss')!.textContent;
+      document.getElementById('results')!.innerHTML = out.join('');
+      document.getElementById('empty')!.hidden = out.length > 0 || (!q && !spec && !city);
+    });
+  </script>
+</Site>

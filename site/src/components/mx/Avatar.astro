@@ -1,0 +1,6 @@
+---
+import { avatarColor } from '../../data/cn';
+interface Props { name: string; src?: string | null }
+const { name, src } = Astro.props;
+---
+{src ? <img class="av" src={src} alt="" loading="lazy" width="46" height="46" /> : <span class="av" style={`background:${avatarColor(name)}`} aria-hidden="true">{name[0]}</span>}

@@ -1,88 +1,40 @@
 ---
-import Base from '../layouts/Base.astro';
-import Icon from '../components/Icon.astro';
-import { TREATMENTS, TREATMENT_ORDER } from '../data/treatments';
+import Site from '../layouts/Site.astro';
 import { SITE } from '../config/site';
-const slides = [
-  { img: '/media/img/hospital-lobby.jpg', t: 'International departments', d: 'Private, English-speaking wings at Grade 3A hospitals.' },
-  { img: '/media/img/doctors-consult.jpg', t: 'Specialists who see your case first', d: 'A medical review before you book anything.' },
-  { img: '/media/img/li-river.jpg', t: 'Recover somewhere beautiful', d: 'Doctor-approved itineraries after treatment.' },
-];
-const countries = ['United States', 'United Kingdom', 'Canada', 'Australia', 'United Arab Emirates', 'Saudi Arabia', 'Qatar', 'Kazakhstan', 'Russia', 'Nigeria', 'Singapore', 'Malaysia', 'Indonesia', 'Philippines', 'Germany', 'France', 'Spain', 'Other'];
+import { SPECIALTIES, CITIES } from '../data/cn';
 ---
-<Base title="Contact Us" description="Talk to an international patient advisor.">
-  <section class="ct">
-    <div class="container ct__grid">
-      <div class="ct__form-col">
-        <p class="txt-eyebrow" data-reveal>Contact</p>
-        <h1 class="txt-headline-medium" data-contact-title data-reveal style="--d:60">Talk to an advisor<span class="headline-muted">we reply within a day</span></h1>
-        <p class="txt-body-medium muted" data-reveal style="--d:120">Tell us what you need and, if you can, attach or describe your recent reports. A medical coordinator will get back to you—urgent cases within hours.</p>
-        <p class="ct__alert" data-reveal style="--d:160"><Icon name="siren" size={18} />If you are experiencing a medical emergency, call your local emergency number now. This form is not monitored for emergencies.</p>
-
-        <form class="form" data-contact-form novalidate data-reveal style="--d:200">
-          <div class="field"><label for="f-first">First name</label><input class="input" id="f-first" name="first" required autocomplete="given-name" placeholder=" " /></div>
-          <div class="field"><label for="f-last">Last name</label><input class="input" id="f-last" name="last" required autocomplete="family-name" placeholder=" " /></div>
-          <div class="field"><label for="f-email">Email</label><input class="input" id="f-email" name="email" type="email" required autocomplete="email" placeholder=" " /></div>
-          <div class="field"><label for="f-phone">Phone / WhatsApp</label><input class="input" id="f-phone" name="phone" type="tel" autocomplete="tel" placeholder=" " /></div>
-          <div class="field">
-            <label for="f-country">Country</label>
-            <select class="input" id="f-country" name="country" required>
-              <option value="" selected disabled>Select</option>
-              {countries.map((c) => <option>{c}</option>)}
-            </select>
+<Site title="Get a free quote" description="Send your question and reports; a specialist replies within 72 hours.">
+  <div class="container page">
+    <div class="cols rt">
+      <div>
+        <h1 class="p-title">Get a free quote</h1>
+        <p class="p-sub">Tell us what you need. A coordinator replies within one business day and a specialist reviews your case within 72 hours.</p>
+        <form class="form" id="qf">
+          <div class="row2"><label>Full name<input name="name" required /></label><label>Email<input name="email" type="email" required /></label></div>
+          <div class="row2"><label>Country<input name="country" /></label><label>Phone or WhatsApp<input name="phone" /></label></div>
+          <div class="row2">
+            <label>Specialty<select name="spec"><option value="">Not sure</option>{SPECIALTIES.map((s) => <option value={s.slug}>{s.name}</option>)}</select></label>
+            <label>Preferred city<select name="city"><option value="">No preference</option>{CITIES.map((c) => <option value={c.slug}>{c.name}</option>)}</select></label>
           </div>
-          <div class="field">
-            <label for="f-inquiry">How can we help?</label>
-            <select class="input" id="f-inquiry" name="inquiry">
-              <option value="general">General question</option>
-              <option value="quote">Get a quote</option>
-              <option value="urgent">Urgent case (72-hour care)</option>
-              <option value="second-opinion">Second opinion</option>
-              <option value="event">Events & webinars</option>
-              <option value="partnership">Hospital or business partnership</option>
-              <option value="press">Press</option>
-            </select>
-          </div>
-          <div class="field field--full">
-            <label for="f-treatment">Treatment of interest</label>
-            <select class="input" id="f-treatment" name="treatment">
-              <option value="">Not sure yet</option>
-              <optgroup label="Health Checkups">{TREATMENTS.filter((t) => t.group === 'health-checkups').map((t) => <option value={t.slug}>{t.name}</option>)}</optgroup>
-              <optgroup label="Treatments">{TREATMENTS.filter((t) => t.group === 'treatments').sort((x, y) => TREATMENT_ORDER.indexOf(x.slug) - TREATMENT_ORDER.indexOf(y.slug)).map((t) => <option value={t.slug}>{t.name}</option>)}</optgroup>
-              <optgroup label="Patient Guide">{TREATMENTS.filter((t) => t.group === 'patient-guide').map((t) => <option value={t.slug}>{t.name}</option>)}</optgroup>
-            </select>
-          </div>
-          <div class="field field--full"><label for="f-msg">Message</label><textarea class="input" id="f-msg" name="message" rows="5" placeholder="Diagnosis, current treatment, what you would like to achieve, preferred dates…"></textarea></div>
-          <label class="check field--full"><input type="checkbox" name="consent" required /> <span>I agree that my information, including health information I choose to share, may be used to respond to my enquiry as described in the <a href="/privacy">Privacy Policy</a>.</span></label>
-          <div class="form__submit">
-            <button class="btn btn--primary" type="submit">Send Message</button>
-            <span class="txt-body-small muted">Or email <a href={`mailto:${SITE.email}`} style="text-decoration:underline">{SITE.email}</a></span>
-          </div>
-          <div class="form__ok" role="status">
-            <span class="tip__icon" style="background:var(--gray-100);color:#fff"><Icon name="check" size={20} stroke={2.4} /></span>
-            <p class="txt-title-large">Thank you—your message is on its way.</p>
-            <p class="txt-body-medium muted">A coordinator will reply within one business day. If your case is urgent, call our international patient line: {SITE.phone}.</p>
-          </div>
+          <label>Your question<textarea name="msg" rows="5" placeholder="Condition, treatment you are considering, preferred dates"></textarea></label>
+          <input type="hidden" name="ref" />
+          <p class="small muted" style="margin:0">Preview form: messages are not sent yet. Please email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> or call {SITE.phone}.</p>
+          <div><button class="btn-blue" type="submit">Send request</button></div>
+          <p id="qok" hidden class="b blue">Thank you. In the live site your request will go to our coordinators. For now, please email us.</p>
         </form>
       </div>
-
-      <aside class="ct__media-col" data-reveal style="--d:120">
-        <div class="ct-car" data-ct-car>
-          <div class="ct-car__dots">{slides.map(() => <i></i>)}</div>
-          {slides.map((s) => (
-            <figure class="ct-car__slide">
-              <img src={s.img} alt="" />
-              <figcaption class="ct-car__cap"><span class="txt-title-large">{s.t}</span><span class="txt-body-small" style="color:var(--gray-30)">{s.d}</span></figcaption>
-            </figure>
-          ))}
-        </div>
-        <div class="ct-info">
-          <div class="ct-info__item"><span class="txt-meta"><Icon name="phone" size={14} />{SITE.hotline}</span><a href={`tel:${SITE.phone.replace(/\s/g, '')}`}>{SITE.phone}</a></div>
-          <div class="ct-info__item"><span class="txt-meta"><Icon name="mail" size={14} />Email</span><a href={`mailto:${SITE.email}`}>{SITE.email}</a></div>
-          <div class="ct-info__item"><span class="txt-meta"><Icon name="pin" size={14} />Shanghai</span><span>Jing’an District</span></div>
-          <div class="ct-info__item"><span class="txt-meta"><Icon name="pin" size={14} />Dubai</span><span>Business Bay</span></div>
-        </div>
+      <aside class="r">
+        <div class="box"><h4>Contact</h4><div class="pad"><p><b>Email</b><br /><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p><p><b>Phone</b><br />{SITE.phone}</p><p style="margin:0"><b>Hours</b><br />{SITE.hotline}</p></div></div>
+        <div class="box"><h4>What happens next</h4><div class="pad"><ul class="check"><li>Reply within one business day</li><li>Specialist review within 72 hours</li><li>Written quote</li><li>Travel plan and booking</li></ul></div></div>
       </aside>
     </div>
-  </section>
-</Base>
+  </div>
+  <script>
+    const f = document.getElementById('qf') as HTMLFormElement;
+    const p = new URLSearchParams(location.search);
+    (f.elements.namedItem('ref') as HTMLInputElement).value = p.get('doctor') || p.get('procedure') || p.get('package') || '';
+    const ref = p.get('procedure') || p.get('package');
+    if (ref) (f.elements.namedItem('msg') as HTMLTextAreaElement).value = `I am interested in: ${ref.replace(/-/g, ' ')}`;
+    f.addEventListener('submit', (e) => { e.preventDefault(); document.getElementById('qok')!.hidden = false; });
+  </script>
+</Site>

@@ -1,0 +1,10 @@
+---
+import Site from '../../layouts/Site.astro';
+import OnlineList from '../../components/mx/OnlineList.astro';
+import { SPECIALTIES, DOCTORS, type Specialty } from '../../data/cn';
+export const getStaticPaths = () => SPECIALTIES.map((s) => ({ params: { spec: s.slug }, props: { s } }));
+const { s } = Astro.props as { s: Specialty };
+---
+<Site title={`Online consultation · ${s.name}`} nav="/online-consultation">
+  <div class="container page"><OnlineList docs={DOCTORS.filter((d) => d.online && d.spec === s.slug)} spec={s.slug} /></div>
+</Site>

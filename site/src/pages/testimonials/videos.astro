@@ -1,0 +1,23 @@
+---
+import Site from '../../layouts/Site.astro';
+import TestiShell from '../../components/mx/TestiShell.astro';
+import { STORIES } from '../../data/stories';
+---
+<Site title="Patient stories" nav="/testimonials">
+  <div class="container page">
+    <TestiShell tab="stories" title="Patient stories">
+      {STORIES.map((s) => (
+        <article class="list-row vid">
+          <img src={s.image} alt="" loading="lazy" style="width:220px;height:150px" />
+          <div>
+            <h3>{s.headline}</h3>
+            <small>{s.patient} · {s.origin} · {s.treatment}</small>
+            <p style="margin:0 0 6px">{s.summary}</p>
+            <div class="quote-block" style="font-size:15px;margin:6px 0">“{s.quote}”</div>
+            <div class="small">{s.stats.map((x) => <span style="margin-right:18px"><b class="blue">{x.value}</b> {x.label}</span>)}</div>
+          </div>
+        </article>
+      ))}
+    </TestiShell>
+  </div>
+</Site>

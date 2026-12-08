@@ -1,0 +1,12 @@
+---
+import Site from '../../layouts/Site.astro';
+interface Props { title: string; sections: [string, string][] }
+const { title, sections } = Astro.props;
+---
+<Site title={title}>
+  <div class="container page body" style="max-width:860px">
+    <h1 class="p-title">{title}</h1>
+    <p class="small muted">Last updated December 2026. Draft text for the design preview; to be reviewed before launch.</p>
+    {sections.map(([h, t]) => (<><h2 class="h2">{h}</h2><p class="just">{t}</p></>))}
+  </div>
+</Site>

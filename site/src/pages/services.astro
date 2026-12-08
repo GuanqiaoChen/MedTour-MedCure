@@ -1,0 +1,38 @@
+---
+import Site from '../layouts/Site.astro';
+import Icon from '../components/mx/Icon.astro';
+import Ad from '../components/mx/Ad.astro';
+const SVC: [string, string, string][] = [
+  ['doctor', 'Specialist review', 'A doctor reviews your records within 72 hours.'], ['calendar', 'Appointments', 'Consultations and tests booked within 72 hours of arrival.'],
+  ['translate', 'Interpreter', 'A medical interpreter at every appointment.'], ['plane', 'Airport pickup', 'Meet and greet, transfers to hotel and clinic.'],
+  ['hotel', 'Hotel booking', 'Hotels and serviced apartments near your clinic.'], ['mail', 'Visa letter', 'Invitation letters from the hospital when needed.'],
+  ['wallet', 'Clear quotes', 'Written quotes and itemized invoices for insurance.'], ['chat', 'Online follow-up', 'Video follow-up with your doctor after you fly home.'],
+];
+---
+<Site title="Services for international patients">
+  <div class="container page">
+    <div class="cols rt">
+      <div class="body">
+        <h1 class="p-title">Services</h1>
+        <p class="p-sub">Everything around your treatment, arranged by one coordinator.</p>
+        <div class="svc-grid">{SVC.map(([ic, t, d]) => <div><Icon name={ic} /><b>{t}</b>{d}</div>)}</div>
+        <h2 class="h2">How it works</h2>
+        <table class="tbl"><thead><tr><th>Step</th><th>What happens</th><th>When</th></tr></thead><tbody>
+          <tr><td>1</td><td>Send your question and reports</td><td>Day 0</td></tr>
+          <tr><td>2</td><td>Specialist review and plan</td><td>Within 72 hours</td></tr>
+          <tr><td>3</td><td>Written quote; book flights</td><td>Day 3 - 5</td></tr>
+          <tr><td>4</td><td>Arrival, consultation and tests</td><td>Within 72 hours of arrival</td></tr>
+          <tr><td>5</td><td>Treatment and recovery with interpreter</td><td>Per procedure</td></tr>
+          <tr><td>6</td><td>Fly home with reports; online follow-up</td><td>After clearance</td></tr>
+        </tbody></table>
+        <h2 class="h2">What our coordination includes</h2>
+        <ul class="check">
+          <li>One coordinator from first message to follow-up</li><li>Medical interpreter at every appointment</li><li>Airport pickup and transfers</li>
+          <li>Hotel booking near your clinic</li><li>Translation of reports into English</li><li>Help with insurance paperwork</li><li>24/7 patient line during your stay</li>
+        </ul>
+        <p style="margin-top:14px"><a class="pill solid" href="/contact">Get a free quote</a></p>
+      </div>
+      <aside class="r"><Ad kind={0} /><Ad kind={3} /></aside>
+    </div>
+  </div>
+</Site>

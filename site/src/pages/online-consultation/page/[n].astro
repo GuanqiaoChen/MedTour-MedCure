@@ -1,0 +1,14 @@
+---
+import Site from '../../../layouts/Site.astro';
+import OnlineList from '../../../components/mx/OnlineList.astro';
+import { DOCTORS, type Doctor } from '../../../data/cn';
+export const getStaticPaths = () => {
+  const all = DOCTORS.filter((d) => d.online).sort((a, b) => b.reviews - a.reviews || b.rating - a.rating || a.id.localeCompare(b.id));
+  const pages = Math.ceil(all.length / 10);
+  return Array.from({ length: pages - 1 }, (_, i) => ({ params: { n: String(i + 2) }, props: { docs: all.slice((i + 1) * 10, (i + 2) * 10), page: i + 2, pages } }));
+};
+const { docs, page, pages } = Astro.props as { docs: Doctor[]; page: number; pages: number };
+---
+<Site title={`Online consultation · page ${page}`} nav="/online-consultation">
+  <div class="container page"><OnlineList docs={docs} page={page} pages={pages} /></div>
+</Site>

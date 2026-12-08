@@ -1,0 +1,15 @@
+---
+import { CITIES, GROUPS, doctorsByCity } from '../../data/cn';
+interface Props { current?: string }
+const { current } = Astro.props;
+---
+<div class="side-title">Locations</div>
+{GROUPS.map(([g, label]) => {
+  const cs = CITIES.filter((c) => c.group === g);
+  return (
+    <>
+      <h6 style="margin:12px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:#6b6b6b">{label} ({cs.length})</h6>
+      <ul class="acc" style="margin-bottom:6px">{cs.map((c) => <li class:list={{ on: c.slug === current }}><a href={`/locations/${c.slug}`}>{c.name}<em>{doctorsByCity(c.slug).length}</em></a></li>)}</ul>
+    </>
+  );
+})}

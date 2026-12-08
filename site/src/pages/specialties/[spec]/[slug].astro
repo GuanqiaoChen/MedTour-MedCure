@@ -1,0 +1,22 @@
+---
+import Site from '../../../layouts/Site.astro';
+import ProcedurePage from '../../../components/mx/ProcedurePage.astro';
+import ClinicPage from '../../../components/mx/ClinicPage.astro';
+import { SPECIALTIES, doctorsBySpec, cityBySlug, specBySlug, type Doctor, type Procedure, type Specialty } from '../../../data/cn';
+// One route serves procedure pages (/specialties/dentistry/dental-implant) and clinic pages (/specialties/dentistry/shenzhen-jade-dental-clinic).
+export const getStaticPaths = () => SPECIALTIES.flatMap((s) => [
+  ...s.procedures.map((p) => ({ params: { spec: s.slug, slug: p.slug }, props: { s, p } })),
+  ...doctorsBySpec(s.slug).map((d) => ({ params: { spec: s.slug, slug: d.slug }, props: { s, d } })),
+]);
+const { s, p, d } = Astro.props as { s: Specialty; p?: Procedure; d?: Doctor };
+---
+{p && (
+  <Site title={`${p.name} in China: prices and doctors`} nav="/specialties" description={`${p.desc} Indicative price from USD ${p.cn.toLocaleString('en-US')}.`}>
+    <div class="container page"><p class="crumbs"><a href="/">Home</a> › <a href="/specialties">Specialties</a> › <a href={`/specialties/${s.slug}`}>{s.name}</a> › {p.name}</p><ProcedurePage s={s} p={p} /></div>
+  </Site>
+)}
+{d && (
+  <Site title={`${d.clinic}, ${cityBySlug(d.city).name}`} nav="/specialties" description={`${d.name}, ${specBySlug(d.spec).doctor} in ${cityBySlug(d.city).name}. Demo profile.`}>
+    <div class="container page" style="padding-top:0"><ClinicPage d={d} tab="clinic" /></div>
+  </Site>
+)}

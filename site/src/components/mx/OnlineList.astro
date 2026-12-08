@@ -1,0 +1,33 @@
+---
+import DoctorCard from './DoctorCard.astro';
+import Pager from './Pager.astro';
+import Ad from './Ad.astro';
+import { SPECIALTIES, DOCTORS, type Doctor } from '../../data/cn';
+interface Props { docs: Doctor[]; page?: number; pages?: number; spec?: string }
+const { docs, page = 1, pages = 1, spec } = Astro.props;
+const count = (s: string) => DOCTORS.filter((d) => d.online && d.spec === s).length;
+const groups: [string, 'non-surgical' | 'surgical'][] = [['Non surgical', 'non-surgical'], ['Surgical', 'surgical']];
+const total = DOCTORS.filter((d) => d.online && (!spec || d.spec === spec)).length;
+const name = spec ? SPECIALTIES.find((s) => s.slug === spec)!.name : '';
+---
+<div class="cols">
+  <aside class="l">
+    <div class="side-title">Online specialties</div>
+    <ul class="acc"><li class:list={{ on: !spec }}><a href="/online-consultation">All specialties<em>{DOCTORS.filter((d) => d.online).length}</em></a></li></ul>
+    {groups.map(([label, kind]) => (
+      <>
+        <h6 style="margin:12px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:#6b6b6b">{label}</h6>
+        <ul class="acc">{SPECIALTIES.filter((s) => s.kind === kind && count(s.slug)).map((s) => <li class:list={{ on: s.slug === spec }}><a href={`/online-consultation/${s.slug}`}>{s.name}<em>{count(s.slug)}</em></a></li>)}</ul>
+      </>
+    ))}
+  </aside>
+  <div>
+    <h1 class="p-title">Online consultation{name && ` · ${name}`}</h1>
+    <p class="p-sub">Talk to a verified doctor in China by video, with an interpreter, before you travel. {total} doctors available.</p>
+    <ul class="check blue" style="columns:2;margin-bottom:16px"><li>Video call with interpreter</li><li>Review of your reports and scans</li><li>Written summary in English</li><li>Quote if you need treatment</li></ul>
+    {docs.map((d) => <DoctorCard d={d} />)}
+    <Pager page={page} pages={pages} base="/online-consultation" />
+    <p class="small muted">Demo profiles: fictional doctors for design preview.</p>
+  </div>
+  <aside class="r"><Ad kind={2} /><Ad kind={1} /><Ad kind={3} /></aside>
+</div>

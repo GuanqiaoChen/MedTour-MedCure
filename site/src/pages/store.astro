@@ -1,0 +1,32 @@
+---
+import Site from '../layouts/Site.astro';
+import { specBySlug, save, usd } from '../data/cn';
+const PICK: [string, string, string[]][] = [
+  ['health-checkups', 'Health checkup packages', ['Booked within 72 hours', 'Results in English', 'Doctor review of your results']],
+  ['dentistry', 'Dental packages', ['Treatment plan and 3D scan', 'Interpreter at every visit', 'Warranty card']],
+  ['ophthalmologist', 'Eye surgery packages', ['Full eye examination', 'Both eyes when suitable', 'Follow-up visit']],
+  ['traditional-chinese-medicine', 'TCM and wellness', ['Licensed TCM doctors', 'Course pricing', 'Self-care plan to take home']],
+];
+---
+<Site title="Store: fixed-price packages" description="Fixed-price health checkups, dental, eye and TCM packages in China.">
+  <div class="container page">
+    <h1 class="p-title">Store</h1>
+    <p class="p-sub">Fixed-price packages you can book directly. Prices are indicative and include the procedure, standard tests and interpreter support.</p>
+    {PICK.map(([slug, title, inc]) => {
+      const s = specBySlug(slug);
+      return (
+        <>
+          <h2 class="h2">{title}</h2>
+          <div class="grid3">{s.procedures.slice(0, 6).map((p) => (
+            <div class="pkg">
+              <h3>{p.name}</h3>
+              <div class="price">{usd(p.cn)}<small>US price about {usd(p.us)} · save {save(p)}%</small></div>
+              <ul class="check">{[...p.benefits.slice(0, 2), ...inc].map((x) => <li>{x}</li>)}</ul>
+              <p style="display:flex;gap:8px;margin:8px 0 0"><a class="btn-sm solid" href={`/contact?package=${p.slug}`}>Request</a><a class="btn-sm" href={`/specialties/${slug}/${p.slug}`}>Details</a></p>
+            </div>
+          ))}</div>
+        </>
+      );
+    })}
+  </div>
+</Site>

@@ -1,0 +1,55 @@
+---
+import Site from '../../../layouts/Site.astro';
+import SpecSidebar from '../../../components/mx/SpecSidebar.astro';
+import RightRail from '../../../components/mx/RightRail.astro';
+import NewsList from '../../../components/mx/NewsList.astro';
+import Stars from '../../../components/mx/Stars.astro';
+import { SPECIALTIES, doctorsBySpec, cityBySlug, clinicUrl, save, usd, cap, reviewsBySpec, type Specialty } from '../../../data/cn';
+export const getStaticPaths = () => SPECIALTIES.map((s) => ({ params: { spec: s.slug }, props: { s } }));
+const { s } = Astro.props as { s: Specialty };
+const docs = doctorsBySpec(s.slug).sort((a, b) => b.rating - a.rating || b.reviews - a.reviews);
+const nrev = reviewsBySpec(s.slug).length;
+const title = `${cap(s.noun)} savings and locations in China`;
+---
+<Site title={title} nav="/specialties" description={`${s.intro} Compare ${docs.length} verified doctors, prices and savings.`}>
+  <div class="container page">
+    <p class="crumbs"><a href="/">Home</a> › <a href="/specialties">Specialties</a> › {s.name}</p>
+    <div class="cols">
+      <aside class="l"><SpecSidebar spec={s.slug} /></aside>
+      <div class="body">
+        <h1 class="p-title">{title}</h1>
+        <div class="figure"><img src={`/demo/specialties/${s.slug}.jpg`} alt="" /><span class="label">{s.name}</span></div>
+        <p class="just">{s.intro} {s.body}</p>
+        {s.topics.map(([h, t]) => (<><h3 class="h3">{h}</h3><p class="just">{t}</p></>))}
+        <h2 class="h2">Most popular {s.noun} procedures</h2>
+        <table class="tbl">
+          <thead><tr><th>Procedure</th><th>Price in China</th><th>Average savings</th><th>Hospital stay</th><th>Cleared to fly</th></tr></thead>
+          <tbody>{s.procedures.map((p) => (
+            <tr class="link" data-href={`/specialties/${s.slug}/${p.slug}`}><td><a href={`/specialties/${s.slug}/${p.slug}`}>{p.name}</a></td><td class="num">{usd(p.cn)}</td><td class="save">{save(p)}%</td><td>{p.stay}</td><td>{p.fly}</td></tr>
+          ))}</tbody>
+        </table>
+        <p class="small muted">Indicative prices in USD compared with typical US self-pay prices. Your quote depends on your tests and the clinic.</p>
+        <h2 class="h2">Best {s.doctor} specialists in China</h2>
+        <table class="tbl">
+          <thead><tr><th>City</th><th>Doctor / Clinic</th><th>Rating</th><th></th></tr></thead>
+          <tbody>{docs.map((d) => (
+            <tr class="link" data-href={clinicUrl(d)}>
+              <td>{cityBySlug(d.city).name}</td>
+              <td><div class="doc"><img src={d.photo} alt="" loading="lazy" /><div><a href={clinicUrl(d)}>{d.name}</a><small>{d.clinic}</small></div></div></td>
+              <td class="num"><Stars value={d.rating} sm /> <small>({d.reviews})</small></td>
+              <td><a class="btn-sm" href={clinicUrl(d)}>Profile</a></td>
+            </tr>
+          ))}</tbody>
+        </table>
+        <p class="small muted">{docs.length} doctors · {nrev} patient reviews · <span class="demo-flag">DEMO</span> profiles are fictional examples.</p>
+        <h2 class="h2">Benefits of visiting a {s.doctor} in China</h2>
+        <ul class="check">{[...s.benefits, 'Interpreter and coordinator at every appointment', 'Written quote before you travel', `Technology: ${s.tech.join(', ')}`].map((b) => <li>{b}</li>)}</ul>
+        <h2 class="h2">Select a procedure to see prices and details</h2>
+        <div class="grid3">{s.procedures.map((p) => <a class="btn-sm" style="text-align:center;padding:6px" href={`/specialties/${s.slug}/${p.slug}`}>{p.name}</a>)}</div>
+        <NewsList />
+        <p class="disclaimer">The information on this page is general and does not replace advice from a doctor. Prices are indicative and may change. Doctors, clinics and reviews in this preview are fictional examples.</p>
+      </div>
+      <aside class="r"><RightRail spec={s.slug} benefits={s.benefits.concat(['Seen within 72 hours', 'Save up to ' + Math.max(...s.procedures.map(save)) + '%'])} /></aside>
+    </div>
+  </div>
+</Site>

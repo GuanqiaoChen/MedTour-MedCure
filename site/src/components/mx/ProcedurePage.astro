@@ -1,0 +1,61 @@
+---
+import SpecSidebar from './SpecSidebar.astro';
+import RightRail from './RightRail.astro';
+import NewsList from './NewsList.astro';
+import Stars from './Stars.astro';
+import { CITIES, doctorsBySpec, cityBySlug, clinicUrl, clinicPrice, save, usd, type Specialty, type Procedure } from '../../data/cn';
+interface Props { s: Specialty; p: Procedure }
+const { s, p } = Astro.props;
+const docs = doctorsBySpec(s.slug).map((d) => ({ d, price: clinicPrice(d, p) })).sort((a, b) => a.price - b.price);
+const byCity = CITIES.map((c) => ({ c, ds: docs.filter((x) => x.d.city === c.slug) })).filter((x) => x.ds.length);
+const photos = [`/demo/clinics/${s.slug}-1.jpg`, `/demo/clinics/${s.slug}-2.jpg`, `/demo/specialties/${s.slug}.jpg`, '/demo/clinics/room-1.jpg', '/demo/clinics/lobby-2.jpg', '/demo/clinics/room-5.jpg'];
+const faq: [string, string][] = [...p.faq, ['Is the price final?', 'The price is indicative. You receive a written quote after the doctor reviews your records.'], ['Can I bring a companion?', 'Yes. One companion can usually stay with you, and we book nearby hotels for others.']];
+---
+<div class="cols">
+  <aside class="l"><SpecSidebar spec={s.slug} proc={p.slug} /></aside>
+  <div class="body">
+    <h1 class="p-title">{p.name} in China</h1>
+    <p class="p-sub">Save up to <b class="blue">{save(p)}%</b> · from <b>{usd(Math.min(...docs.map((x) => x.price)))}</b> · {docs.length} verified {docs.length === 1 ? 'clinic' : 'clinics'}</p>
+    <nav class="tabs"><a class="on" href="#general">General information</a><a href="#photos">Photos</a><a href="#faq">Frequent questions</a></nav>
+    <section id="general">
+      <p class="just">{p.desc} {s.body}</p>
+      <p><a class="pill solid" href={`/contact?procedure=${p.slug}`}>Schedule a free consultation</a></p>
+      <h2 class="h2">Benefits</h2>
+      <ul class="check">{p.benefits.map((b) => <li>{b}</li>)}<li>Seen within 72 hours of arrival</li><li>Interpreter at every appointment</li></ul>
+      <p><a class="pill" href="#prices">Save up to {save(p)}%</a></p>
+      <table class="tbl cmp">
+        <thead><tr><th>Procedure</th><th>China</th><th>US</th><th>Savings</th><th>Procedure time</th><th>Hospital stay</th><th>Cleared to fly</th></tr></thead>
+        <tbody><tr><td>{p.name}</td><td class="num">{usd(p.cn)}</td><td class="num">{usd(p.us)}</td><td class="save">{save(p)}%</td><td>{p.time}</td><td>{p.stay}</td><td>{p.fly}</td></tr></tbody>
+      </table>
+      <h2 class="h2" id="prices">Prices by city</h2>
+      <table class="tbl">
+        <thead><tr><th>City</th><th>Doctor / Clinic</th><th>Rating</th><th>Price</th><th></th></tr></thead>
+        <tbody>{byCity.flatMap(({ c, ds }) => ds.map(({ d, price }) => (
+          <tr class="link" data-href={clinicUrl(d)}>
+            <td>{c.name}</td>
+            <td><div class="doc"><img src={d.photo} alt="" loading="lazy" /><div><a href={clinicUrl(d)}>{d.name}</a><small>{d.clinic}</small></div></div></td>
+            <td class="num"><Stars value={d.rating} sm /></td>
+            <td class="num"><b>{usd(price)}</b></td>
+            <td><a class="btn-sm" href={clinicUrl(d)}>Profile</a></td>
+          </tr>
+        )))}</tbody>
+      </table>
+      <h2 class="h2">After the procedure</h2>
+      <p class="just">{p.after} Your doctor gives you written instructions in English, and your coordinator checks on you every day until you fly home.</p>
+      <p class="small muted"><b>Note:</b> recovery times are typical values; your doctor confirms when you can fly.</p>
+    </section>
+    <section id="photos">
+      <h2 class="h2">Illustrative images</h2>
+      <div class="grid3">{photos.map((src) => <figure class="ph" style="margin:0"><img src={src} alt="" loading="lazy" /><figcaption>Illustrative image</figcaption></figure>)}</div>
+      <p style="margin-top:12px"><a class="pill" href="/testimonials">View more</a></p>
+    </section>
+    <a class="ad" href="/services" style="margin-top:20px"><img src="/demo/clinics/room-2.jpg" alt="" loading="lazy" style="height:150px" /><div><b>Recovery hotels from USD {Math.min(...byCity.map((x) => x.c.stay[0]))} a night</b><span>We book hotels and serviced apartments close to your clinic.</span><i>Plan your stay</i></div></a>
+    <section id="faq">
+      <h2 class="h2">Frequent questions</h2>
+      {faq.map(([q, a]) => <details class="faq-item"><summary>{q}</summary><div>{a}</div></details>)}
+    </section>
+    <NewsList />
+    <p class="disclaimer">The information on this page is general and does not replace advice from a doctor. Prices are indicative and may change. Doctors, clinics and reviews in this preview are fictional examples.</p>
+  </div>
+  <aside class="r"><RightRail spec={s.slug} prices benefits={p.benefits} ad={2} /></aside>
+</div>

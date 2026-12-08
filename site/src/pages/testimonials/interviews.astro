@@ -1,0 +1,32 @@
+---
+import Site from '../../layouts/Site.astro';
+import TestiShell from '../../components/mx/TestiShell.astro';
+import Avatar from '../../components/mx/Avatar.astro';
+import Stars from '../../components/mx/Stars.astro';
+import { REVIEWS, doctorById, specBySlug, cityBySlug, clinicUrl, mdy } from '../../data/cn';
+const seen = new Set<string>();
+const picks = REVIEWS.filter((r) => r.avatar && r.doctor && r.rating === 5 && r.text.length > 220 && !seen.has(r.region) && seen.add(r.region)).slice(0, 12);
+const TIPS = ['Send all your reports early, the review is much faster.', 'Ask for the written quote and read what is included.', 'Plan a few extra days to rest before flying.', 'Use the coordinator, they make everything easier.', 'Bring a companion if you can.', 'Do an online consultation first, it removes the stress.'];
+---
+<Site title="Patient interviews" nav="/testimonials">
+  <div class="container page">
+    <TestiShell tab="interviews" title="Patient interviews">
+      {picks.map((r, i) => {
+        const d = doctorById(r.doctor!); const s = specBySlug(d.spec); const p = s.procedures.find((x) => x.slug === r.proc)!;
+        return (
+          <article class="revrow iv">
+            <div class="left" style="text-align:center"><img class="docpic" src={r.avatar!} alt="" style="width:110px;height:110px;margin:0 auto 8px" /><b>{r.name}</b><span>{r.from}</span><Stars value={5} sm /></div>
+            <div>
+              <h3 class="h3" style="margin-top:0">What treatment did you have?</h3>
+              <p>{p.name} with <a href={clinicUrl(d)}>{d.name}</a> in {cityBySlug(d.city).name} ({mdy(r.date)}).</p>
+              <h3 class="h3">How was your experience?</h3>
+              <p>{r.text}</p>
+              <h3 class="h3">What would you tell other patients?</h3>
+              <p>{TIPS[i % TIPS.length]}</p>
+            </div>
+          </article>
+        );
+      })}
+    </TestiShell>
+  </div>
+</Site>

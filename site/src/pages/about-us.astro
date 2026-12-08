@@ -1,0 +1,42 @@
+---
+import Site from '../layouts/Site.astro';
+import RightRail from '../components/mx/RightRail.astro';
+import { DOCTORS, CITIES, SPECIALTIES, REVIEWS } from '../data/cn';
+const VERIFY: [string, string][] = [
+  ['Medical license', 'We confirm the doctor’s practicing license and the hospital or clinic license.'],
+  ['Specialist certification', 'Specialist training and certification in the field they practice.'],
+  ['Experience', 'At least eight years of practice in the specialty and a meaningful yearly case volume.'],
+  ['Facility standards', 'Licensed facilities meeting national standards, with emergency support on site.'],
+  ['Hygiene and safety', 'Sterilization, infection control and patient safety procedures.'],
+  ['International support', 'Interpreter access and staff experienced with international patients.'],
+  ['Transparent pricing', 'Written quotes that state what is included, with no hidden fees.'],
+  ['Communication', 'Response within one business day and clear written instructions.'],
+  ['Patient feedback', 'Reviews are collected after every treatment and checked every year.'],
+  ['Annual review', 'Every doctor is reviewed again each year to stay in our network.'],
+];
+---
+<Site title="About us" description="How we select doctors in China and support international patients from first message to follow-up.">
+  <div class="container page">
+    <div class="cols rt">
+      <div class="body">
+        <h1 class="p-title">About us</h1>
+        <p class="just">MedTour MedCure helps international patients find trusted doctors in China and arranges everything around the treatment: records review, appointments, interpreters, transfers and follow-up. We list {DOCTORS.length} doctors in {SPECIALTIES.length} specialties across {CITIES.length} cities, with {REVIEWS.length} patient reviews, so you can compare in minutes instead of weeks.</p>
+        <div class="stats3"><div><b>72 h</b><span>to see a specialist</span></div><div><b>80%</b><span>maximum savings</span></div><div><b>24/7</b><span>patient line</span></div></div>
+        <h2 class="h2">How to get started</h2>
+        <ol class="body">
+          <li><b>Tell us what you need.</b> Send your question and recent reports through the quote form.</li>
+          <li><b>Get a specialist review within 72 hours.</b> A doctor reviews your records and proposes a plan.</li>
+          <li><b>Receive a written quote.</b> Prices, hospital stay and recovery time are stated clearly.</li>
+          <li><b>Travel with support.</b> We meet you at the airport and an interpreter joins every appointment.</li>
+          <li><b>Go home with a plan.</b> English reports, medicines and online follow-up with your doctor.</li>
+        </ol>
+        <div class="quote-block">“Our job is simple: make world-class care in China as easy to reach as a clinic down the street.”</div>
+        <h2 class="h2" id="verification">Our verification process includes</h2>
+        {VERIFY.map(([h, t], i) => (<><h3 class="h3">{i + 1}. {h}</h3><p>{t}</p></>))}
+        <p class="small muted">The doctors and clinics shown in this preview are fictional examples of how verified profiles will appear.</p>
+        <p style="margin-top:16px"><a class="pill solid" href="/online-consultation">Start your online consultation</a></p>
+      </div>
+      <aside class="r"><RightRail ad={3} /></aside>
+    </div>
+  </div>
+</Site>

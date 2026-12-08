@@ -1,0 +1,15 @@
+---
+import Site from '../layouts/Site.astro';
+import { NAV } from '../config/site';
+import { SPECIALTIES, CITIES } from '../data/cn';
+---
+<Site title="Shortcut menu">
+  <div class="container page">
+    <h1 class="p-title">Shortcut menu</h1>
+    <div class="grid3">
+      <div><h2 class="h3">Main pages</h2><ul>{NAV.map(([l, h]) => <li><a href={h}>{l}</a></li>)}<li><a href="/store">Store</a></li><li><a href="/services">Services</a></li><li><a href="/contact">Get a free quote</a></li></ul></div>
+      <div><h2 class="h3">Specialties</h2><ul>{SPECIALTIES.map((s) => <li><a href={`/specialties/${s.slug}`}>{s.name}</a></li>)}</ul></div>
+      <div><h2 class="h3">Locations</h2><ul>{CITIES.map((c) => <li><a href={`/locations/${c.slug}`}>{c.name}</a></li>)}</ul></div>
+    </div>
+  </div>
+</Site>
