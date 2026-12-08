@@ -1,0 +1,36 @@
+---
+interface Props { kind: 'curve' | 'circle' | 'square' | 'down'; class?: string }
+const { kind, class: cls = '' } = Astro.props;
+---
+<div class={`chart stripes ${cls}`} data-chart={kind}>
+  <svg viewBox="0 0 280 280" fill="none">
+    {kind === 'curve' && (
+      <>
+        <path class="chart__guide" d="M34 246H246V34" />
+        <path class="chart__line" pathLength="1" d="M34 246C120 236 210 200 246 34" />
+        <circle class="chart__dot" cx="34" cy="246" r="4.5" /><circle class="chart__dot chart__dot--end" cx="246" cy="34" r="4.5" />
+      </>
+    )}
+    {kind === 'down' && (
+      <>
+        <path class="chart__guide" d="M34 34V246H246" />
+        <path class="chart__line" pathLength="1" d="M34 40C70 160 150 222 246 232" />
+        <circle class="chart__dot" cx="34" cy="40" r="4.5" /><circle class="chart__dot chart__dot--end" cx="246" cy="232" r="4.5" />
+      </>
+    )}
+    {kind === 'circle' && (
+      <>
+        <circle class="chart__guide" cx="140" cy="140" r="100" />
+        <path class="chart__line" pathLength="1" d="M140 40a100 100 0 1 1 -0.01 0" />
+        <circle class="chart__dot" cx="140" cy="40" r="4.5" /><circle class="chart__dot chart__dot--end" cx="210.7" cy="69.3" r="4.5" />
+      </>
+    )}
+    {kind === 'square' && (
+      <>
+        <path class="chart__guide" d="M40 40H240V240H40Z" />
+        <path class="chart__line" pathLength="1" d="M40 40V240H240V40" />
+        <circle class="chart__dot" cx="40" cy="40" r="4.5" /><circle class="chart__dot" cx="40" cy="240" r="4.5" /><circle class="chart__dot" cx="240" cy="240" r="4.5" /><circle class="chart__dot chart__dot--end" cx="240" cy="40" r="4.5" />
+      </>
+    )}
+  </svg>
+</div>

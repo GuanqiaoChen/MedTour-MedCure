@@ -1,0 +1,35 @@
+/* ============================== Loader (COBE globe) ============================== */
+html.is-loading, html.is-loading body { overflow: hidden; }
+.ldr { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; color: var(--gray-100); cursor: default; }
+.ldr__veil { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 45%, #ffffff 0%, #f7f6f4 55%, #eeebe7 100%); transition: opacity 1.1s var(--ease-standard) .15s; }
+.ldr__stage { position: relative; width: 100%; height: 100%; display: grid; place-items: center; perspective: 1400px; }
+.ldr__globe { --g: min(78vh, 88vw); --k: 1; position: relative; width: var(--g); aspect-ratio: 1; opacity: 0; transform: scale(.88); transition: opacity 1.2s var(--ease-out), transform 1.6s var(--ease-out), filter 1.1s var(--ease-standard); }
+.ldr.is-in .ldr__globe { opacity: 1; transform: none; }
+.ldr__canvas { width: 100% !important; height: 100% !important; }
+.ldr.is-leaving .ldr__veil { opacity: 0; }
+.ldr.is-leaving .ldr__globe { transform: scale(2.4); opacity: 0; filter: blur(10px); transition: opacity .9s var(--ease-standard) .2s, transform 1.4s cubic-bezier(.7,0,.2,1), filter 1s; }
+.ldr.is-leaving .ldr__foot { opacity: 0; transform: translateY(1rem); }
+
+/* anchored labels */
+.ldr__anchored { display: contents; }
+.ldr__anchored > * { pointer-events: none; z-index: 2; }
+.g-label, .g-arc, .g-polaroid { position: absolute; transition: opacity .35s, filter .35s; will-change: opacity; }
+.g-label { bottom: anchor(top); left: anchor(center); translate: -50% -1rem; padding: .35rem .7rem .3rem; background: var(--gray-100); color: #fff; font-family: var(--font-pixel); font-size: 1.15rem; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; line-height: 1.2; }
+.g-label::after { content: ''; position: absolute; left: 50%; top: 100%; translate: -50% 0; border: 4px solid transparent; border-top-color: var(--gray-100); }
+.g-label--cn { background: var(--red-55); font-size: 1.3rem; padding: .45rem .8rem .4rem; }
+.g-label--cn::after { border-top-color: var(--red-55); }
+.g-arc { bottom: anchor(top); left: anchor(center); translate: -50% -.6rem; padding: .4rem .9rem; background: #fff; color: var(--gray-100); border: 1px solid var(--gray-20); font-family: var(--font-pixel); font-size: 1.15rem; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; box-shadow: 0 4px 14px #1413120f; }
+.g-polaroid { left: anchor(center); top: anchor(center); translate: calc(var(--dx) * var(--g) * var(--k)) calc(var(--dy) * var(--g) * var(--k)); rotate: var(--rot); margin: 0; padding: .7rem .7rem 0; background: #fff; box-shadow: 0 2px 8px #00000026, 0 12px 28px #0000001a; width: 11.8rem; }
+.g-polaroid img { width: 10.4rem; height: 10.4rem; object-fit: cover; background: var(--gray-10); }
+.g-polaroid figcaption { font-family: var(--font-pixel); font-size: 1.05rem; letter-spacing: .06em; text-transform: uppercase; text-align: center; padding: .7rem 0 .8rem; color: var(--gray-80); }
+@supports not (anchor-name: --a) { .ldr__anchored { display: none; } }
+
+.ldr__foot { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 3.2rem; display: flex; justify-content: space-between; align-items: center; gap: 2.4rem; font-family: var(--font-pixel); font-size: 1.2rem; letter-spacing: .08em; text-transform: uppercase; color: var(--gray-60); transition: opacity .6s, transform .6s; }
+.ldr__foot span:last-child { text-align: right; }
+@media (max-width: 700px) {
+  .ldr__foot { display: none; }
+  .ldr__globe { --k: .7; }
+  .g-polaroid { width: 8.4rem; padding: .5rem .5rem 0; translate: calc(var(--mdx) * var(--g)) calc(var(--mdy) * var(--g)); }
+  .g-polaroid img { width: 7.4rem; height: 7.4rem; }
+  .g-label { font-size: 1rem; }
+}

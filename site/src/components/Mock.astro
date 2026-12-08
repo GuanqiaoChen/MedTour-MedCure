@@ -1,0 +1,81 @@
+---
+import Icon from './Icon.astro';
+type MSummary = { kind: 'summary'; initials: string; name: string; sub: string; heading: string; text: string; meta?: string; chip?: string };
+type MChecklist = { kind: 'checklist'; heading: string; items: { t: string; s?: string; done?: boolean }[]; pill?: string };
+type MNote = { kind: 'note'; heading: string; lead?: string; text?: string; bullets: string[] };
+type MPrice = { kind: 'price'; heading: string; rows: [string, string][]; foot?: string };
+type MItinerary = { kind: 'itinerary'; heading: string; days: { d: string; t: string; s?: string }[] };
+type MChat = { kind: 'chat'; heading: string; lines: { me?: boolean; t: string }[] };
+export type MockData = MSummary | MChecklist | MNote | MPrice | MItinerary | MChat;
+interface Props { data: MockData; class?: string }
+const { data, class: cls = '' } = Astro.props;
+---
+<div class={`mock ${cls}`} data-kind={data.kind}>
+  {data.kind === 'summary' && (
+    <>
+      <div class="mock__head">
+        <span class="mock__avatar">{data.initials}</span>
+        <span><span class="mock__name">{data.name}</span><br /><span class="mock__sub">{data.sub}</span></span>
+      </div>
+      <p class="mock__title">{data.heading}</p>
+      <p>{data.text}</p>
+      {data.meta && <p class="mock__muted" style="margin-top:.6rem">{data.meta}</p>}
+      {data.chip && <span class="mock__chip"><Icon name="document" size={14} />{data.chip}</span>}
+    </>
+  )}
+  {data.kind === 'checklist' && (
+    <>
+      <p class="mock__title"><Icon name="chat" size={18} />{data.heading}</p>
+      {data.items.map((it) => (
+        <div class="mock__row">
+          <span class={`mock__check ${it.done ? '' : 'mock__check--todo'}`}>{it.done && <Icon name="check" size={10} stroke={3} />}</span>
+          <span>
+            <span class={it.done ? 'mock__done' : ''}>{it.t}</span>
+            {it.s && <><br /><span class={`mock__muted ${it.done ? 'mock__done' : ''}`}>{it.s}</span></>}
+          </span>
+        </div>
+      ))}
+      {data.pill && (
+        <div style="display:flex;align-items:center;gap:1rem;justify-content:center;margin-top:1.4rem">
+          <span class="mock__pill"><span class="mock__wave">{Array.from({ length: 12 }).map((_, i) => <b style={`animation-delay:${(i * 83) % 600}ms`}></b>)}</span>{data.pill}<i>❚❚</i></span>
+        </div>
+      )}
+    </>
+  )}
+  {data.kind === 'note' && (
+    <>
+      <p class="mock__title"><Icon name="document" size={18} />{data.heading}</p>
+      {data.lead && <p style="font-weight:600;margin-bottom:.4rem">{data.lead}</p>}
+      {data.text && <p style="margin-bottom:.6rem">{data.text}</p>}
+      <ul class="dots">{data.bullets.map((b) => <li>{b}</li>)}</ul>
+    </>
+  )}
+  {data.kind === 'price' && (
+    <>
+      <p class="mock__title"><Icon name="wallet" size={18} />{data.heading}</p>
+      {data.rows.map(([a, b]) => <div class="mock__price"><span>{a}</span><span>{b}</span></div>)}
+      {data.foot && <p class="mock__muted" style="margin-top:.8rem">{data.foot}</p>}
+    </>
+  )}
+  {data.kind === 'itinerary' && (
+    <>
+      <p class="mock__title"><Icon name="calendar" size={18} />{data.heading}</p>
+      {data.days.map((d) => (
+        <div class="mock__row" style="border-bottom:1px solid var(--gray-10)">
+          <span style="width:4.6rem;flex:none;font-weight:600;color:var(--red-55)">{d.d}</span>
+          <span>{d.t}{d.s && <><br /><span class="mock__muted">{d.s}</span></>}</span>
+        </div>
+      ))}
+    </>
+  )}
+  {data.kind === 'chat' && (
+    <>
+      <p class="mock__title"><Icon name="translate" size={18} />{data.heading}</p>
+      <div style="display:grid;gap:.8rem">
+        {data.lines.map((l) => (
+          <span style={`justify-self:${l.me ? 'end' : 'start'};max-width:82%;padding:.8rem 1.1rem;border-radius:12px;background:${l.me ? 'var(--gray-100)' : 'var(--gray-10)'};color:${l.me ? '#fff' : 'inherit'}`}>{l.t}</span>
+        ))}
+      </div>
+    </>
+  )}
+</div>

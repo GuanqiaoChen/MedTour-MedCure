@@ -1,0 +1,14 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { SITE } from '../config/site';
+const sections = [
+  { id: 'agreement', title: 'Agreement', body: [`By using this website you agree to these terms. If you engage ${SITE.name} for coordination services, a separate service agreement will apply.`] },
+  { id: 'services', title: 'Our services', body: ['We provide patient coordination, interpretation and travel services. We are not a hospital or healthcare provider, and we do not practise medicine.', 'Medical care is provided by independent hospitals and licensed clinicians, who are responsible for clinical decisions and treatment.'] },
+  { id: 'medical-disclaimer', title: 'Medical disclaimer', body: ['Information on this website is general and for informational purposes only. It is not medical advice and is not a substitute for consultation with a qualified healthcare professional.', 'Outcomes, timelines, prices and statistics shown are illustrative and vary between patients. All medical treatment carries risks, which your treating clinicians will discuss with you.', 'If you are experiencing a medical emergency, call your local emergency number immediately.'] },
+  { id: 'pricing', title: 'Prices & estimates', body: ['Prices shown are indicative and may change. A final estimate is provided after medical review. Hospital fees are payable directly to the hospital under its own terms.'] },
+  { id: 'liability', title: 'Limitation of liability', body: ['To the extent permitted by law, we are not liable for indirect or consequential losses arising from use of this website. Nothing in these terms limits liability that cannot be limited by law.'] },
+  { id: 'law', title: 'Governing law', body: ['These terms are governed by the laws of the jurisdiction stated in your service agreement, or otherwise the jurisdiction in which we are registered.'] },
+  { id: 'contact', title: 'Contact', body: [`Questions about these terms can be sent to ${SITE.email}.`] },
+];
+---
+<LegalPage title="Terms of Use" muted="and medical disclaimer" updated="December 1, 2026" sections={sections} />

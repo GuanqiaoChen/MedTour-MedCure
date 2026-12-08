@@ -1,0 +1,20 @@
+---
+interface Props { items: { q: string; a: string }[]; title?: string; muted?: string; eyebrow?: string }
+const { items, title = 'Frequently asked', muted = 'questions', eyebrow = 'FAQ' } = Astro.props;
+---
+<section class="faq section">
+  <div class="container grid">
+    <div class="faq__head">
+      <p class="txt-eyebrow" data-reveal>{eyebrow}</p>
+      <h2 class="txt-headline-small faq__title" data-reveal style="--d:80">{title}<span class="headline-muted">{muted}</span></h2>
+    </div>
+    <div class="acc faq__list" data-reveal style="--d:120">
+      {items.map((f) => (
+        <div class="acc__item">
+          <button class="acc__q" type="button" aria-expanded="false">{f.q}<i aria-hidden="true"></i></button>
+          <div class="acc__a"><div><p>{f.a}</p></div></div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

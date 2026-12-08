@@ -1,0 +1,9 @@
+---
+import TreatmentPage from '../../components/TreatmentPage.astro';
+import { TREATMENTS } from '../../data/treatments';
+export function getStaticPaths() {
+  return TREATMENTS.filter((t) => t.group === 'health-checkups' && t.slug !== 'health-checkup').map((t) => ({ params: { slug: t.slug }, props: { t } }));
+}
+const { t } = Astro.props;
+---
+<TreatmentPage t={t} />

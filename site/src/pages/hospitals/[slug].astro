@@ -1,0 +1,104 @@
+---
+// Hospital detail page, built from the same blocks as the treatment pages.
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import HospitalLogo from '../../components/HospitalLogo.astro';
+import HospitalMarquee from '../../components/HospitalMarquee.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { HOSPITALS, type Hospital } from '../../data/hospitals';
+import { TREATMENTS, TREATMENT_ORDER, treatmentHref } from '../../data/treatments';
+export function getStaticPaths() {
+  return HOSPITALS.map((h, i) => ({ params: { slug: h.slug }, props: { h, i } }));
+}
+interface Props { h: Hospital; i: number }
+const { h, i } = Astro.props;
+const rank = (s: string) => (s === 'health-checkup' ? -1 : TREATMENT_ORDER.indexOf(s));
+const treatments = TREATMENTS.filter((t) => t.hospitals.includes(i)).sort((a, b) => rank(a.slug) - rank(b.slug)).slice(0, 6);
+const iconFor = (s: string) => {
+  const k = s.toLowerCase();
+  if (/cardi|heart/.test(k)) return 'heart';
+  if (/neuro|stroke/.test(k)) return 'brain';
+  if (/cancer|oncolog|tumour/.test(k)) return 'ribbon';
+  if (/sport|orthop|spine|hand/.test(k)) return 'bone';
+  if (/checkup|imaging|endoscop/.test(k)) return 'lab';
+  if (/women|reproduct|paediatric/.test(k)) return 'people';
+  return 'stethoscope';
+};
+---
+<Base title={h.name} description={h.intro}>
+  <section class="page-hero">
+    <div class="container">
+      <a class="crumb" href="/hospitals" data-reveal><Icon name="pin" size={16} />Hospitals &amp; Doctors</a>
+      <p class="txt-eyebrow tp-hero__eyebrow" data-reveal style="--d:60">{h.affiliation}</p>
+      <h1 class="txt-headline-medium page-hero__title" data-reveal style="--d:120">{h.name}<span class="headline-muted">{h.city} · since {h.founded}</span></h1>
+      <p class="txt-body-medium page-hero__body" data-reveal style="--d:180">{h.intro}</p>
+      <div class="btn-row" style="margin-top:4rem;--d:240" data-reveal>
+        <a class="btn btn--primary" href="/contact?type=quote">Get a Quote</a>
+        <a class="btn btn--outline" href="/hospitals#specialists">Meet the Doctors</a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <figure class="ab-wide media" data-reveal><img src={h.image} alt={h.credit ? h.name : ''} /></figure>
+      <p class="stock-note" style="margin-top:1.2rem">
+        {h.credit
+          ? <>Photo: {h.credit.author}, <a href={h.credit.licenseUrl} target="_blank" rel="noopener license" style="text-decoration:underline">{h.credit.license}</a>, via <a href={h.credit.source} target="_blank" rel="noopener" style="text-decoration:underline">Wikimedia Commons</a>{h.credit.note && ` (${h.credit.note})`}.</>
+          : 'Illustrative image.'}
+      </p>
+    </div>
+  </section>
+
+  <section class="tp-stats section--md">
+    <div class="container">
+      <div class="tp-stats__row" data-reveal-group>
+        <div class="tp-stat" data-reveal><span class="txt-stat">{h.founded}</span><span class="txt-body-medium muted">Founded · {h.district}</span></div>
+        <div class="tp-stat" data-reveal><span class="txt-stat">3A</span><span class="txt-body-medium muted">China’s highest hospital grade</span></div>
+        <div class="tp-stat" data-reveal><span class="txt-stat">24h</span><span class="txt-body-medium muted">English case review by our team</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="pkgs__head">
+        <div>
+          <p class="txt-eyebrow" data-reveal>Known for</p>
+          <h2 class="txt-headline-small pkgs__title" data-reveal style="--d:80">Where {h.short} leads<span class="headline-muted">the specialties behind its name</span></h2>
+        </div>
+        <span data-reveal><HospitalLogo h={h} /></span>
+      </div>
+      <div class="tips" data-reveal-group>
+        {h.known.map(([t, d]) => (
+          <div class="tip"><span class="tip__icon"><Icon name={iconFor(t)} size={20} /></span><p class="txt-title-small">{t}</p><p class="txt-body-small muted">{d}</p></div>
+        ))}
+      </div>
+      <p class="stock-note pkgs__note">Hospital names and logos are shown for planning purposes; availability for your case is confirmed after medical review.</p>
+    </div>
+  </section>
+
+  {treatments.length > 0 && (
+    <section class="related section--md">
+      <div class="container">
+        <h2 class="txt-title-large" data-reveal>Care we arrange at {h.short}</h2>
+        <div class="related__grid" data-reveal-group>
+          {treatments.map((r) => (
+            <a class="rel" href={treatmentHref(r)} data-reveal>
+              <span class="rel__icon"><Icon name={r.icon} size={22} /></span>
+              <span class="rel__text"><span class="txt-title-small title-underline">{r.name}</span><span class="txt-body-small muted">{r.title} {r.muted}</span></span>
+              <span class="arrow-btn"><Icon name="arrow-right" /></span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="cs-band">
+    <p class="txt-meta cs-band__label">Care arranged at Grade 3A hospitals in Beijing and Shanghai</p>
+    <HospitalMarquee />
+  </section>
+
+  <CtaBand />
+</Base>

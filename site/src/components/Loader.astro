@@ -1,0 +1,41 @@
+---
+// Full-screen intro: COBE globe, white-grey, flights converging on China,
+// polaroids of Chinese cities, auto-rotating while the page loads.
+import { CN_CITIES, ORIGINS, FLIGHTS, POLAROIDS } from '../data/globe';
+import '../styles/loader.css';
+---
+<div class="ldr" id="loader" aria-hidden="true">
+  <div class="ldr__veil"></div>
+  <div class="ldr__stage">
+    <div class="ldr__globe">
+      <canvas class="ldr__canvas"></canvas>
+
+      <div class="ldr__anchored">
+        {CN_CITIES.filter((c) => c.label).map((c) => (
+          <span class="g-label g-label--cn" data-anchor={c.id} style={`position-anchor:--cobe-${c.id};opacity:var(--cobe-visible-${c.id},0);filter:blur(calc((1 - var(--cobe-visible-${c.id},0)) * 8px))`}>{c.name}</span>
+        ))}
+        {ORIGINS.filter((c) => c.label).map((c) => (
+          <span class="g-label" data-anchor={c.id} style={`position-anchor:--cobe-${c.id};opacity:var(--cobe-visible-${c.id},0);filter:blur(calc((1 - var(--cobe-visible-${c.id},0)) * 8px))`}>{c.name}</span>
+        ))}
+        {FLIGHTS.filter((f) => f.label).map((f) => (
+          <span class="g-arc" data-anchor={`arc-${f.id}`} style={`position-anchor:--cobe-arc-${f.id};opacity:var(--cobe-visible-arc-${f.id},0)`}>{f.label}</span>
+        ))}
+        {POLAROIDS.map((p) => (
+          <figure class="g-polaroid" data-anchor={p.anchor} style={`position-anchor:--cobe-${p.anchor};--rot:${p.rot}deg;--dx:${p.dx};--dy:${p.dy};--mdx:${p.mdx};--mdy:${p.mdy};opacity:var(--cobe-visible-${p.anchor},0);filter:blur(calc((1 - var(--cobe-visible-${p.anchor},0)) * 6px))`}>
+            <img src={p.image} alt="" width="104" height="104" />
+            <figcaption>{p.caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+
+    </div>
+  </div>
+  <div class="ldr__foot">
+    <span>Connecting patients to China’s leading hospitals</span>
+    <span data-status>Loading flights</span>
+  </div>
+</div>
+
+<script>
+  import '../scripts/loader.ts';
+</script>

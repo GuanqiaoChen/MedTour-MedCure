@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+interface Props { title: string; muted: string; updated: string; sections: { id: string; title: string; body: string[] }[] }
+const { title, muted, updated, sections } = Astro.props;
+---
+<Base title={title}>
+  <section class="page-hero">
+    <div class="container">
+      <p class="txt-eyebrow" data-reveal>Legal</p>
+      <h1 class="txt-headline-medium page-hero__title" data-reveal style="--d:80">{title}<span class="headline-muted">{muted}</span></h1>
+      <p class="txt-meta legal-updated" data-reveal style="--d:140">Last updated {updated}</p>
+    </div>
+  </section>
+  <div class="container toc-layout">
+    <nav class="toc" aria-label="Sections">
+      <div class="toc__sticky" data-toc>
+        <p class="txt-meta toc__label">Contents</p>
+        {sections.map((s) => <a href={`#${s.id}`}>{s.title}</a>)}
+      </div>
+    </nav>
+    <div class="toc-body">
+      {sections.map((s) => (
+        <section id={s.id}>
+          <h2 class="txt-title-large">{s.title}</h2>
+          <div class="prose" style="margin-top:2.4rem">{s.body.map((p) => <p>{p}</p>)}</div>
+        </section>
+      ))}
+      <p class="stock-note" style="margin-top:4.8rem">Template text for layout purposes. Have this page reviewed by qualified counsel in each jurisdiction where you operate before launch.</p>
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,78 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/Icon.astro';
+import PostCard from '../../../components/PostCard.astro';
+import CtaBand from '../../../components/CtaBand.astro';
+import { POSTS, TYPE_LABEL, fmtDate, type Post } from '../../../data/posts';
+import { SITE } from '../../../config/site';
+export function getStaticPaths() {
+  return POSTS.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: Post };
+const related = POSTS.filter((x) => x.slug !== p.slug).sort((a, b) => (a.type === p.type ? -1 : 0) - (b.type === p.type ? -1 : 0)).slice(0, 3);
+const minutes = Math.max(2, Math.round(p.body.map((b) => (typeof b === 'string' ? b : 'h' in b ? b.h : 'q' in b ? b.q : b.list.join(' '))).join(' ').split(/\s+/).length / 220));
+---
+<Base title={p.title} description={p.excerpt}>
+  <article>
+    <header class="art-hero">
+      <div class="container">
+        <div class="art-hero__inner">
+          <a class="back-link" href="/resources/news" data-reveal><Icon name="arrow-left" size={16} />News & insights</a>
+          <span class={`tag tag--${p.type}`} data-reveal style="--d:60"><span class="tag__chip"></span>{TYPE_LABEL[p.type]}<span class="tag__date">{fmtDate(p.date)}</span></span>
+          <h1 class="txt-headline-medium" data-reveal style="--d:120">{p.title}</h1>
+          <p class="txt-body-medium" data-reveal style="--d:180">{p.excerpt}</p>
+        </div>
+        <figure class="art-media media" data-reveal style="--d:200">
+          {p.mock === 'report' ? (
+            <span class="report-mock">
+              <span class="report-mock__bars"><i style="width:78%"></i><i style="width:58%"></i><i style="width:34%"></i><i style="width:18%"></i></span>
+              <span class="report-mock__stat report-mock__stat--a"><Icon name="sparkle-fill" size={16} /><small>Patients served</small><b>1,284</b></span>
+              <span class="report-mock__stat report-mock__stat--b"><Icon name="clock" size={16} /><small>Days to specialist</small><b>4.0</b></span>
+              <span class="report-mock__date">NOVEMBER 2026</span>
+            </span>
+          ) : <img src={p.image} alt="" />}
+        </figure>
+      </div>
+    </header>
+
+    <div class="container art-body">
+      <aside class="art-aside">
+        <div class="art-aside__sticky">
+          <div class="art-aside__block"><span class="txt-meta">Written by</span><span class="txt-title-small">{p.author || `${SITE.short} editorial team`}</span></div>
+          <div class="art-aside__block"><span class="txt-meta">Reading time</span><span class="txt-title-small">{minutes} min read</span></div>
+          <div class="art-aside__block">
+            <span class="txt-meta">Share</span>
+            <div class="share">
+              <a class="icon-btn" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(Astro.url.href)}`} target="_blank" rel="noopener" aria-label="Share on LinkedIn"><Icon name="linkedin" /></a>
+              <a class="icon-btn" href={`https://x.com/intent/post?url=${encodeURIComponent(Astro.url.href)}&text=${encodeURIComponent(p.title)}`} target="_blank" rel="noopener" aria-label="Share on X"><Icon name="x" /></a>
+              <a class="icon-btn" href={`mailto:?subject=${encodeURIComponent(p.title)}&body=${encodeURIComponent(Astro.url.href)}`} aria-label="Share by email"><Icon name="mail" /></a>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <div class="prose" data-reveal>
+        {p.body.map((b) =>
+          typeof b === 'string' ? <p>{b}</p>
+          : 'h' in b ? <h2>{b.h}</h2>
+          : 'q' in b ? <blockquote>{b.q}</blockquote>
+          : <ul>{b.list.map((li) => <li>{li}</li>)}</ul>
+        )}
+        <p class="stock-note" style="margin-top:4rem">Sample article for layout purposes. Medical information on this site is general and is not a substitute for advice from your own doctor.</p>
+      </div>
+    </div>
+  </article>
+
+  <section class="section--md related">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="txt-headline-small" data-reveal>Keep reading</h2>
+        <a class="btn btn--outline" href="/resources/news" data-reveal>All Posts</a>
+      </div>
+      <div class="news-grid" data-reveal-group>
+        {related.map((r) => <PostCard p={r} />)}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

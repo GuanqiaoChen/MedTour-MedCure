@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import CtaBand from '../../components/CtaBand.astro';
+const sections = [
+  {
+    id: 'planning', title: 'Planning your treatment',
+    body: ['Every journey starts with your medical records. Send what you have—reports, imaging, prescriptions—and a coordinator organises and translates them for review.', 'Within a few days you receive a treatment plan, the hospital and team proposed, the expected length of stay and an itemised estimate. Nothing is booked until you are comfortable.'],
+    tips: [['document', 'Bring originals', 'Pack paper copies and a USB drive with your imaging (DICOM) as a backup.'], ['clock', 'Allow buffer days', 'Book flights with one or two spare days in case your doctor wants an extra check.']],
+  },
+  {
+    id: 'visas', title: 'Visas & entry',
+    body: ['Many short treatments fit within visa-free entry or China’s 240-hour visa-free transit policy for eligible passports when travelling onward to a third country. Rules depend on nationality, port of entry and itinerary.', 'Longer treatment usually needs a medical (or related) visa. We provide hospital invitation letters and companion letters, and check the latest requirements for your passport before you book.'],
+    tips: [['passport', 'Passport validity', 'Your passport should be valid for at least six months with blank pages.'], ['people', 'Travelling with family', 'Companions can usually apply on the same invitation letter.']],
+  },
+  {
+    id: 'payments', title: 'Payments & insurance',
+    body: ['International departments accept major credit cards, and many patients also use mobile payment apps, which can now be linked to foreign cards. Hospitals typically require a deposit at admission, paid directly to the hospital.', 'We provide itemised estimates and final invoices in English so that insurers can pre-approve and reimburse where your policy allows.'],
+    tips: [['wallet', 'Notify your bank', 'Tell your card issuer you will be paying medical bills in China.'], ['shield', 'Check your policy', 'Ask your insurer about overseas elective treatment before you travel.']],
+  },
+  {
+    id: 'arriving', title: 'Arriving in China',
+    body: ['Your coordinator meets you at arrivals, helps set up a local SIM or eSIM and mobile payments, and takes you to a hotel close to the hospital.', 'Most international departments are a few minutes’ walk or a short drive from partner hotels. You will receive a printed schedule for every day of your stay.'],
+    tips: [['phone', 'Stay connected', 'An eSIM is the quickest option—we can help you set one up on arrival.'], ['translate', 'Language', 'Download an offline translation pack; an interpreter joins every medical appointment.']],
+  },
+  {
+    id: 'hospital', title: 'At the hospital',
+    body: ['International departments are designed for overseas patients: private consultation rooms, English-speaking nurses and fast-track access to imaging and labs.', 'An interpreter attends every appointment. You can ask your doctor anything, and important conversations are summarised in writing afterwards.'],
+    tips: [['stethoscope', 'Medication list', 'Bring a list of every medication and dose, including supplements.'], ['chat', 'Ask for summaries', 'Every consultation can be summarised in English on request.']],
+  },
+  {
+    id: 'home', title: 'Going home',
+    body: ['Before you leave you receive a discharge summary, imaging, prescriptions and a follow-up plan, all in English, plus invoices for insurance.', 'Remote follow-ups with your treating team are booked in advance, and we share your records with your doctor at home if you wish.'],
+    tips: [['plane', 'Flying after treatment', 'Your doctor confirms when you are fit to fly and any precautions for the journey.'], ['calendar', 'Follow-up schedule', 'Your coordinator books video reviews before you leave.']],
+  },
+];
+---
+<Base title="Patient Guide" description="Visas, payments, arriving in China and everything in between.">
+  <section class="page-hero">
+    <div class="container">
+      <p class="txt-eyebrow" data-reveal>Patient guide</p>
+      <h1 class="txt-headline-medium page-hero__title" data-reveal style="--d:80">Everything you need<span class="headline-muted">before, during and after</span></h1>
+      <p class="txt-body-medium page-hero__body" data-reveal style="--d:160">A practical guide to travelling to China for treatment—from visas and payments to your first day at the hospital.</p>
+    </div>
+  </section>
+
+  <div class="container toc-layout">
+    <nav class="toc" aria-label="Guide sections">
+      <div class="toc__sticky" data-toc>
+        <p class="txt-meta toc__label">On this page</p>
+        {sections.map((s) => <a href={`#${s.id}`}>{s.title}</a>)}
+      </div>
+    </nav>
+    <div class="toc-body">
+      {sections.map((s, i) => (
+        <section id={s.id}>
+          <p class="txt-step muted" data-reveal>{String(i + 1).padStart(2, '0')}</p>
+          <h2 class="txt-headline-small" style="margin-top:1.6rem" data-reveal>{s.title}</h2>
+          <div class="prose" style="margin-top:3.2rem" data-reveal>{s.body.map((p) => <p>{p}</p>)}</div>
+          <div class="tips" data-reveal-group>
+            {s.tips.map(([icon, t, d]) => (
+              <div class="tip"><span class="tip__icon"><Icon name={icon} size={20} /></span><p class="txt-title-small">{t}</p><p class="txt-body-small muted">{d}</p></div>
+            ))}
+          </div>
+        </section>
+      ))}
+      <p class="stock-note" style="margin-top:4.8rem">Entry and payment rules change. Always confirm current requirements for your passport with your coordinator or the relevant embassy before travelling.</p>
+    </div>
+  </div>
+
+  <CtaBand />
+</Base>

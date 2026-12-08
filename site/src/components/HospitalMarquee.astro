@@ -1,0 +1,15 @@
+---
+import { HOSPITALS } from '../data/hospitals';
+import HospitalLogo from './HospitalLogo.astro';
+interface Props { class?: string; duration?: number }
+const { class: cls = '', duration = 70 } = Astro.props;
+---
+<div class={`marquee ${cls}`} style={`--marquee-duration:${duration}s`} aria-label="Leading hospitals in Beijing and Shanghai">
+  <div class="marquee__track">
+    {[0, 1].map((k) => (
+      <ul class="marquee__group" aria-hidden={k === 1 ? 'true' : undefined}>
+        {HOSPITALS.map((h) => <li><HospitalLogo h={h} /></li>)}
+      </ul>
+    ))}
+  </div>
+</div>

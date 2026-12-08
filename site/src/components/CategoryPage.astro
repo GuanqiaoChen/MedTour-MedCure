@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from './Icon.astro';
+import HospitalMarquee from './HospitalMarquee.astro';
+import CtaBand from './CtaBand.astro';
+import { TREATMENTS, GROUP_LABEL, treatmentHref, type Group } from '../data/treatments';
+interface Props { group: Group; title: string; muted: string; intro: string; order?: string[] }
+const { group, title, muted, intro, order } = Astro.props;
+const items = TREATMENTS.filter((t) => t.group === group);
+if (order) items.sort((a, b) => order.indexOf(a.slug) - order.indexOf(b.slug));
+---
+<Base title={GROUP_LABEL[group]} description={intro}>
+  <section class="page-hero">
+    <div class="container">
+      <p class="txt-eyebrow" data-reveal>{GROUP_LABEL[group]}</p>
+      <h1 class="txt-headline-medium page-hero__title" data-reveal style="--d:80">{title}<span class="headline-muted">{muted}</span></h1>
+      <p class="txt-body-medium page-hero__body" data-reveal style="--d:160">{intro}</p>
+      <div class="btn-row" style="margin-top:4rem;--d:220" data-reveal>
+        <a class="btn btn--primary" href="/contact?type=quote">Get a Quote</a>
+        <a class="btn btn--outline" href="/costs">Compare Costs</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section--md" style="padding-top:0">
+    <div class="container cat__grid" data-reveal-group>
+      {items.map((t) => (
+        <a class="cat-card" href={treatmentHref(t)}>
+          <span class="cat-card__media"><img src={t.media[0]} alt="" loading="lazy" /></span>
+          <span class="cat-card__body">
+            <span class="cat-card__icon"><Icon name={t.icon} size={22} /></span>
+            <span class="txt-title-large title-underline">{t.name}</span>
+            <span class="txt-body-small muted">{t.intro}</span>
+            <span class="arrow-btn"><Icon name="arrow-right" /></span>
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="cs-band">
+    <p class="txt-meta cs-band__label">Care arranged at Grade 3A hospitals in Beijing and Shanghai</p>
+    <HospitalMarquee />
+  </section>
+
+  <CtaBand />
+</Base>

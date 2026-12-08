@@ -1,0 +1,25 @@
+---
+interface Props { title?: string; muted?: string; body?: string; image?: string }
+const {
+  title = 'Ready when you are',
+  muted = 'talk to an advisor today',
+  body = 'Send your records and questions. A medical coordinator replies within one business day—urgent cases within hours.',
+  image = '/media/img/guilin-pagodas-night.jpg',
+} = Astro.props;
+---
+<section class="cta">
+  <div class="container">
+    <div class="cta__frame on-dark" data-reveal>
+      <img class="cta__bg" src={image} alt="" loading="lazy" />
+      <div class="cta__shade"></div>
+      <div class="cta__content">
+        <h2 class="txt-headline-small">{title}<span class="headline-muted">{muted}</span></h2>
+        <p class="txt-body-medium cta__body">{body}</p>
+        <div class="btn-row cta__btns">
+          <a class="btn btn--primary" href="/contact">Contact Us</a>
+          <a class="btn btn--outline-light" href="/contact?type=quote">Get a Quote</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

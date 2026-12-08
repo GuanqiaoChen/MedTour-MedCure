@@ -1,0 +1,94 @@
+---
+import { NAV } from '../config/site';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+interface Props { theme?: 'dark' | 'light' }
+const { theme = 'light' } = Astro.props;
+---
+<header class="hdr" data-theme={theme} id="site-header">
+  <div class="hdr__bg"></div>
+  <div class="hdr__scrim" aria-hidden="true"></div>
+  <div class="hdr__bar">
+    <a class="hdr__logo" href="/" aria-label="Home"><Logo /></a>
+    <nav class="hdr__nav" aria-label="Primary">
+      <span class="hdr__pill" aria-hidden="true"></span>
+      {NAV.map((m) => (
+        <button class="hdr__trigger" type="button" data-menu={m.key} aria-expanded="false" aria-controls={`panel-${m.key}`}>
+          <span>{m.label}</span>
+        </button>
+      ))}
+    </nav>
+    <div class="hdr__actions">
+      <a class="btn hdr__ghost" href="/contact?type=quote">Get a Quote</a>
+      <a class="btn btn--primary" href="/contact">Contact Us</a>
+      <button class="hdr__burger" type="button" aria-label="Open menu" aria-expanded="false"><i></i><i></i></button>
+    </div>
+  </div>
+
+  <div class="hdr__panelwrap">
+    <div class="hdr__frame">
+      {NAV.map((m) => (
+        <div class="hdr__panel" id={`panel-${m.key}`} data-panel={m.key} data-cols={m.feature ? 'feature' : m.columns.length}>
+          <div class="hdr__main">
+            <p class="hdr__ptitle">{m.title}</p>
+            <p class="hdr__psub">{m.subtitle}</p>
+            <div class="hdr__cols">
+              {m.columns.map((c) => (
+                <div class="hdr__col">
+                  {c.label && <p class="hdr__clabel">{c.label}</p>}
+                  <ul>
+                    {c.items.map((it) => (
+                      <li>
+                        <a class="hdr__item" href={it.href}>
+                          <span class="hdr__icon"><Icon name={it.icon} size={22} /></span>
+                          <span class="hdr__itext">
+                            <span class="hdr__ititle">{it.title}</span>
+                            <span class="hdr__idesc">{it.desc}</span>
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            {m.footer && (
+              <a class="hdr__pfoot" href={m.footer.href}>
+                <span class="hdr__pfoot-logo"><Logo /></span>
+                <span>{m.footer.text}</span>
+                <Icon name="arrow-right" size={20} />
+              </a>
+            )}
+          </div>
+          {m.feature && (
+            <a class="hdr__feature" href={m.feature.href}>
+              <span class="hdr__fimg"><img src={m.feature.image} alt="" loading="lazy" /></span>
+              <span class="hdr__ftitle">{m.feature.title}</span>
+              <span class="hdr__fbody">{m.feature.body}</span>
+              <span class="tag"><span class="tag__chip"></span>{m.feature.tag}</span>
+            </a>
+          )}
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="mnav" aria-hidden="true">
+    <div class="mnav__inner">
+      {NAV.map((m) => (
+        <div class="mnav__group">
+          <button class="mnav__toggle" type="button">{m.label}<Icon name="chevron-down" size={18} /></button>
+          <div class="mnav__list"><div>
+            {m.columns.flatMap((c) => c.items).map((it) => (
+              <a href={it.href}><span class="hdr__icon"><Icon name={it.icon} size={20} /></span>{it.title}</a>
+            ))}
+          </div></div>
+        </div>
+      ))}
+      <div class="mnav__cta">
+        <a class="btn btn--outline" href="/contact?type=quote">Get a Quote</a>
+        <a class="btn btn--primary" href="/contact">Contact Us</a>
+      </div>
+    </div>
+  </div>
+</header>

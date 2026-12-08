@@ -1,0 +1,51 @@
+---
+import { FOOTER, SITE } from '../config/site';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+---
+<footer class="ftr">
+  <div class="container">
+    <div class="ftr__top">
+      <a class="ftr__logo" href="/" aria-label="Home"><Logo /></a>
+      <div class="ftr__cols">
+        {FOOTER.map((g) => (
+          <div class="ftr__group">
+            <p class="ftr__label">{g.label}</p>
+            <ul>
+              {g.links.map(([t, h]) => <li><a href={h}>{t}</a></li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+    <div class="ftr__bottom">
+      <div class="ftr__legal">
+        <span>{SITE.name} © {SITE.year}</span>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of use</a>
+        <button type="button" data-cookie-open>Cookie Preferences</button>
+        <a href="/terms#medical-disclaimer">Medical Disclaimer</a>
+      </div>
+      <div class="ftr__social">
+        <a href="https://www.linkedin.com" aria-label="LinkedIn" rel="noopener" target="_blank"><Icon name="linkedin" size={22} /></a>
+        <a href="https://x.com" aria-label="X" rel="noopener" target="_blank"><Icon name="x" size={20} /></a>
+        <a href="https://www.instagram.com" aria-label="Instagram" rel="noopener" target="_blank"><Icon name="instagram" size={22} /></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div class="consent" role="dialog" aria-live="polite" aria-label="Cookie preferences">
+  <h2>We value your privacy</h2>
+  <p>This website uses cookies to enable essential site functionality, as well as for analytics and personalization. <a href="/privacy">Privacy Policy</a></p>
+  <div class="consent__actions">
+    <button type="button" data-consent="accept">Accept</button>
+    <button type="button" data-consent="deny">Deny Non-Essential</button>
+    <button type="button" data-consent="deny">Manage Preferences</button>
+  </div>
+</div>
+
+<div class="vmodal" aria-hidden="true">
+  <button class="vmodal__close" type="button" aria-label="Close video"><Icon name="close" size={22} /></button>
+  <video controls playsinline preload="none"></video>
+</div>
