@@ -1,15 +1,33 @@
 ---
-// Right rail: locations for the specialty (with doctor counts), benefits checklist and a promotion.
+// Right rail: locations (Beijing, Shanghai, Guangzhou, Shenzhen, then popular, gateway and coastal cities) with doctor counts.
+// Each city opens a dropdown of its hospitals: the partner hospitals in Beijing and Shanghai, the doctors' centers elsewhere.
 import Ad from './Ad.astro';
-import { CITIES, DOCTORS } from '../../data/cn';
+import { CITIES, DOCTORS, clinicUrl } from '../../data/cn';
+import { partnersIn, hospitalOf, partnerUrl } from '../../data/cn/partners';
 interface Props { spec?: string; title?: string; benefits?: string[]; ad?: number; prices?: boolean }
 const { spec, title = 'Locations', benefits, ad = 0, prices } = Astro.props;
-const rows = CITIES.map((c) => ({ c, n: DOCTORS.filter((d) => d.city === c.slug && (!spec || d.spec === spec)).length })).filter((r) => r.n > 0).sort((a, b) => b.n - a.n);
+const n = (k: number) => `${k} ${k === 1 ? 'doctor' : 'doctors'}`;
+const rows = CITIES.map((c) => {
+  const ds = DOCTORS.filter((d) => d.city === c.slug && (!spec || d.spec === spec));
+  const partners = partnersIn(c.slug);
+  const hospitals = partners.length
+    ? partners.map((p) => ({ name: p.name, href: partnerUrl(p), k: ds.filter((d) => hospitalOf(d)?.slug === p.slug).length })).filter((h) => h.k > 0)
+    : ds.map((d) => ({ name: d.clinic, href: clinicUrl(d), k: 1 }));
+  return { c, k: ds.length, hospitals };
+}).filter((r) => r.k > 0);
 const BEN = benefits ?? ['Doctors checked every year', 'Seen within 72 hours, no waiting list', 'Save up to 80% on treatment', 'Interpreter at every appointment', 'Airport pickup and hotel booking', 'English reports to take home'];
 ---
 <div class="box">
   <h4>{prices ? 'Select location for prices!' : title}</h4>
-  <ul>{rows.map(({ c, n }) => <li><a href={spec ? `/locations/${c.slug}#specialists` : `/locations/${c.slug}`}>{c.name}</a><em>{n} {n === 1 ? 'doctor' : 'doctors'}</em></li>)}</ul>
+  <div class="cities">{rows.map(({ c, k, hospitals }) => (
+    <details>
+      <summary><a href={spec ? `/locations/${c.slug}#specialists` : `/locations/${c.slug}`}>{c.name}</a><em>{n(k)}</em></summary>
+      <ul>
+        {hospitals.map((h) => <li><a href={h.href}>{h.name}</a><em>{n(h.k)}</em></li>)}
+        <li class="all"><a href={`/locations/${c.slug}`}>All of {c.name} ›</a></li>
+      </ul>
+    </details>
+  ))}</div>
 </div>
 <div class="box">
   <h4>Benefits</h4>

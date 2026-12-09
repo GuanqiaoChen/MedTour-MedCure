@@ -1,0 +1,7 @@
+---
+// Section tabs for Hospitals & Doctors; Online consultation lives in this section.
+interface Props { tab: 'hospitals' | 'doctors' | 'online' }
+const { tab } = Astro.props;
+const TABS: [Props['tab'], string, string][] = [['hospitals', 'Partner hospitals', '/hospitals'], ['doctors', 'Partner doctors', '/hospitals/doctors'], ['online', 'Online consultation', '/online-consultation']];
+---
+<nav class="tabs">{TABS.map(([k, l, h]) => <a href={h} class:list={{ on: k === tab }}>{l}</a>)}</nav>

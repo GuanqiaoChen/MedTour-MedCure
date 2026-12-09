@@ -13,6 +13,7 @@ interface Props { title: string; description?: string; nav?: string }
 const { title, description = 'Find verified doctors and hospitals in China for treatment, checkups and surgery, with prices, reviews and travel information.', nav = '' } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const active = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/')) || nav === href;
+const activeItem = (href: string, sub?: [string, string][]) => active(href) || !!sub?.some(([, h]) => active(h));
 const fullTitle = title === SITE.name ? title : `${title} | ${SITE.name}`;
 // The WhatsApp button opens the coordinator chat and tells it which page the visitor came from.
 const topic = title === SITE.name ? '' : title.split(/[:|]/)[0].trim();
@@ -55,12 +56,20 @@ const chatHref = SITE.whatsapp
         <div><span>MedTour MedCure</span><small><i></i>China</small></div>
       </a>
       <p class="tagline">{SITE.tagline}</p>
-      <a class="btn-outline" href="/contact">Get a Free Quote</a>
+      <div class="head-cta">
+        <a class="btn-wa" href={chatHref} target={SITE.whatsapp ? '_blank' : undefined} rel={SITE.whatsapp ? 'noopener' : undefined} aria-label="Chat with a patient coordinator on WhatsApp"><Icon name="whatsapp" /><span class="t">WhatsApp</span></a>
+        <a class="btn-outline" href="/contact">Get a Free Quote</a>
+      </div>
       <button class="burger" type="button" aria-label="Menu" id="burger"><Icon name="menu" /></button>
     </div>
   </header>
   <nav class="mx-nav" id="nav" aria-label="Primary">
-    <ul>{NAV.map(([label, href]) => <li><a href={href} class:list={{ on: active(href) }}>{label}</a></li>)}</ul>
+    <ul>{NAV.map(([label, href, sub]) => (
+      <li class:list={{ 'has-sub': sub }}>
+        <a href={href} class:list={{ on: activeItem(href, sub) }} aria-haspopup={sub ? 'true' : undefined}>{label}</a>
+        {sub && <ul class="sub">{sub.map(([l, h]) => <li><a href={h} class:list={{ on: path === h }}>{l}</a></li>)}</ul>}
+      </li>
+    ))}</ul>
   </nav>
   <main><slot /></main>
   <footer class="mx-foot">

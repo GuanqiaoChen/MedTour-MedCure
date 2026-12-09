@@ -1,0 +1,73 @@
+---
+import Site from '../../layouts/Site.astro';
+import Icon from '../../components/mx/Icon.astro';
+import MiniReview from '../../components/mx/MiniReview.astro';
+import CtaBand from '../../components/mx/CtaBand.astro';
+import { specBySlug, reviewsByDoctor, clinicUrl } from '../../data/cn';
+import { PARTNERS, doctorsAt, partnerUrl, partnerDoctorUrl, type Partner } from '../../data/cn/partners';
+export const getStaticPaths = () => PARTNERS.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+const { p } = Astro.props as { p: Partner };
+const docs = doctorsAt(p.slug);
+const revs = docs.flatMap((d) => reviewsByDoctor(d.id).filter((r) => r.rating === 5)).slice(0, 4);
+const POOL = ['/demo/hospitals/atrium-2.jpg', '/demo/hospitals/reception-2.jpg', '/demo/hospitals/vip-suite-2.jpg', '/media/img/ward.jpg', '/media/img/nurse-station-2.jpg', '/media/img/radiology-review.jpg', '/demo/hospitals/sports-rehab-2.jpg', '/media/img/patient-care.jpg'];
+const i = PARTNERS.indexOf(p);
+const gallery = [0, 1, 2].map((k) => POOL[(i * 3 + k) % POOL.length]);
+const SERVICES: [string, string, string][] = [['plane', 'Airport pickup', 'and hotel booking'], ['translate', 'Medical interpreter', 'at every appointment'], ['calendar', 'Priority booking', 'seen within 72 hours'], ['doctor', 'English reports', 'and online follow-up']];
+---
+<Site title={p.name} nav="/hospitals" description={`${p.name}, ${p.district}: ${p.tagline}. Partner doctors, departments and how to book as an international patient.`}>
+  <div class="container page">
+    <p class="crumbs"><a href="/">Home</a> › <a href="/hospitals">Hospitals & Doctors</a> › {p.name}</p>
+    <div class="cols rt">
+      <div class="body">
+        <h1 class="p-title">{p.name}</h1>
+        <p class="p-sub">{p.tagline}</p>
+        <div class="hhead">
+          <figure class="figure">
+            <img src={p.image} alt={p.credit ? p.name : ''} />
+            <span class="label">{p.cityName}</span>
+          </figure>
+          <div class="hfacts">
+            <span class="badge3a"><Icon name="award" />Grade 3A</span><span class="badge3a"><Icon name="shield" />Partner hospital</span>
+            <dl>
+              <dt>Location</dt><dd>{p.district}</dd>
+              <dt>Founded</dt><dd>{p.founded}</dd>
+              <dt>Affiliation</dt><dd>{p.affiliation}</dd>
+              <dt>Known for</dt><dd>{p.focus}</dd>
+              <dt>Partner doctors</dt><dd>{docs.length}</dd>
+              <dt>Languages</dt><dd>Interpreter provided</dd>
+            </dl>
+            <a class="pill solid" href={`/contact?hospital=${p.slug}`}>Get a Free Quote</a>
+          </div>
+        </div>
+        <p class="small muted" style="margin-top:-8px">{p.credit ? <>Photo: {p.credit.author}, <a href={p.credit.licenseUrl}>{p.credit.license}</a>, via <a href={p.credit.source}>Wikimedia Commons</a>{p.credit.note && `, ${p.credit.note}`}.</> : 'Illustrative image.'}</p>
+        <h2 class="h2">About the hospital</h2>
+        <p class="just">{p.intro}</p>
+        <h2 class="h2">Known for</h2>
+        <div class="known">{p.known.map(([k, t]) => <div><b>{k}</b>{t}</div>)}</div>
+        <h2 class="h2">Departments we work with</h2>
+        <ul class="check blue" style="columns:2">{p.departments.map((d) => <li>{d}</li>)}</ul>
+        <h2 class="h2" id="doctors">Partner doctors at {p.short}</h2>
+        <div class="dgrid">{docs.map((d) => (
+          <a class="dchip" href={partnerDoctorUrl(d)}><img src={d.photo} alt={d.name} loading="lazy" /><b>{d.name}</b><span>{specBySlug(d.spec).name}</span><small>{d.title}<br />{d.years} years’ experience</small></a>
+        ))}</div>
+        <h2 class="h2">For international patients</h2>
+        <div class="icons4">{SERVICES.map(([ic, a, b]) => <div><Icon name={ic} />{a}<b style="color:var(--muted);font-weight:400">{b}</b></div>)}</div>
+        {revs.length > 0 && <><h2 class="h2">What patients say</h2><div class="grid2">{revs.map((r) => <MiniReview r={r} />)}</div></>}
+        <h2 class="h2">Gallery</h2>
+        <div class="grid3">{gallery.map((src) => <figure class="ph" style="margin:0"><img src={src} alt="" loading="lazy" /><figcaption>Illustrative image</figcaption></figure>)}</div>
+        <CtaBand title={`Treatment at ${p.short}`} text="Send your reports for a free, written quote, or chat with a patient coordinator now." quote={`/contact?hospital=${p.slug}`} />
+        <p class="disclaimer">Hospital facts are shown for planning purposes. Doctor profiles and reviews are fictional examples for this design preview.</p>
+      </div>
+      <aside class="r">
+        <div class="box">
+          <h4>Partner hospitals</h4>
+          <ul>{PARTNERS.map((h) => <li><a href={partnerUrl(h)} style={h.slug === p.slug ? 'font-weight:700;color:var(--blue)' : ''}>{h.name}</a><em>{h.cityName}</em></li>)}</ul>
+        </div>
+        <div class="box">
+          <h4>Our doctors also consult at</h4>
+          <ul>{docs.map((d) => <li><a href={clinicUrl(d)}>{d.clinic}</a></li>)}</ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</Site>

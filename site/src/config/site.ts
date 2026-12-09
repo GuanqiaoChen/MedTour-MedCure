@@ -9,19 +9,22 @@ export const SITE = {
   // WhatsApp Business number, digits only with country code (e.g. '8613800000000'). While empty, the WhatsApp button
   // opens the on-site coordinator chat preview (/chat); once set, it opens WhatsApp with a pre-filled message.
   whatsapp: '',
+  // Where the patient video covers link to until each video has its own URL (a channel or playlist).
+  youtube: 'https://www.youtube.com/',
   year: 2026,
 };
 
-// Primary navigation, worded like the reference site's top menu.
-export const NAV: [string, string][] = [
+// Primary navigation, worded like the reference site's top menu. Items with children open a dropdown on hover;
+// a child's pages also mark its parent as the current section.
+export const NAV: [string, string, [string, string][]?][] = [
   ['Home', '/'],
   ['Specialties', '/specialties'],
   ['Locations', '/locations'],
-  ['Online consultation', '/online-consultation'],
+  ['Hospitals & Doctors', '/hospitals', [['Partner hospitals', '/hospitals'], ['Partner doctors', '/hospitals/doctors'], ['Online consultation', '/online-consultation']]],
   ['Testimonials', '/testimonials'],
+  ['Pricing', '/pricing'],
+  ['Blog', '/blog', [['All articles', '/blog'], ['Visit China: travel guide', '/china']]],
   ['About us', '/about-us'],
-  ['China', '/china'],
-  ['Blog', '/blog'],
   ['FAQ', '/faq'],
 ];
 

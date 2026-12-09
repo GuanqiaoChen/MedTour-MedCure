@@ -6,13 +6,13 @@ import NewsList from '../../components/mx/NewsList.astro';
 import OsmMap from '../../components/mx/OsmMap.astro';
 import { CITIES, GROUPS, doctorsByCity, cityPhoto } from '../../data/cn';
 ---
-<Site title="Medical tourism destinations in China" description="27 Chinese cities for medical tourism: gateway cities, coastal resorts and big medical hubs, with doctors, hotels and travel information.">
+<Site title="Medical tourism destinations in China" description="27 Chinese cities for medical tourism: mega cities, popular medical hubs, gateway cities and coastal resorts, with doctors, hotels and travel information.">
   <div class="container page">
     <div class="cols two">
       <aside class="l"><CityList /><Ad kind={3} /></aside>
       <div class="body">
         <h1 class="p-title">Medical tourism destinations in China</h1>
-        <p class="just">We work with verified doctors in {CITIES.length} Chinese cities. <b>Gateway cities</b> sit next to Hong Kong, Macau and China’s land borders, so patients from neighboring countries arrive in hours. <b>Coast and island</b> destinations combine treatment with recovery by the sea, including the Boao Lecheng medical tourism zone in Hainan. <b>Big cities</b> such as Beijing and Shanghai have the largest hospitals and the widest choice of specialists.</p>
+        <p class="just">We work with verified doctors in {CITIES.length} Chinese cities. The four <b>mega cities</b>, Beijing, Shanghai, Guangzhou and Shenzhen, have the largest hospitals, the widest choice of specialists and direct flights from every continent. <b>Popular cities</b> such as Chongqing, Xi’an and Chengdu combine strong regional hospitals with famous sights. <b>Gateway cities</b> sit next to Hong Kong, Macau and China’s land borders, so patients from neighboring countries arrive in hours. <b>Coast and island</b> destinations combine treatment with recovery by the sea, including the Boao Lecheng medical tourism zone in Hainan.</p>
         <div class="figure"><img src="/media/img/shanghai-lujiazui-fog.jpg" alt="Shanghai skyline" /><span class="label">{CITIES.length} destinations</span></div>
         <OsmMap lat={32} lon={108} zoom={4} title="Map of China" h={340} />
         {GROUPS.map(([g, label]) => (

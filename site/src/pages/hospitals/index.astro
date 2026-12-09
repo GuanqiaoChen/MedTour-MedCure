@@ -1,0 +1,45 @@
+---
+import Site from '../../layouts/Site.astro';
+import Icon from '../../components/mx/Icon.astro';
+import HdTabs from '../../components/mx/HdTabs.astro';
+import CtaBand from '../../components/mx/CtaBand.astro';
+import { specBySlug, DOCTORS } from '../../data/cn';
+import { PARTNERS, PARTNER_DOCTORS, doctorsAt, hospitalOf, partnerUrl, partnerDoctorUrl } from '../../data/cn/partners';
+const CITIES: [string, string, string][] = [['beijing', 'Beijing', 'The capital’s national centers: complex disease, heart, brain, sports medicine and urology.'], ['shanghai', 'Shanghai', 'Fudan and Jiao Tong university hospitals: endocrinology, neurosurgery, cancer and reproductive medicine.']];
+const online = DOCTORS.filter((d) => d.online).length;
+---
+<Site title="Hospitals & Doctors: our partner hospitals in Beijing and Shanghai" description="Ten leading Grade 3A partner hospitals in Beijing and Shanghai and the senior doctors who see our international patients.">
+  <div class="container page">
+    <p class="crumbs"><a href="/">Home</a> › Hospitals & Doctors</p>
+    <h1 class="p-title">Hospitals & Doctors</h1>
+    <p class="p-sub">Ten of China’s leading Grade 3A hospitals, five in Beijing and five in Shanghai, and {PARTNER_DOCTORS.length} senior doctors who see our international patients.</p>
+    <HdTabs tab="hospitals" />
+    <div class="stats3"><div><b>10</b><span>partner hospitals</span></div><div><b>{PARTNER_DOCTORS.length}</b><span>partner doctors</span></div><div><b>Grade 3A</b><span>China’s highest hospital tier</span></div></div>
+    {CITIES.map(([slug, name, text]) => (
+      <section>
+        <h2 class="h2">{name}</h2>
+        <p style="margin:-4px 0 8px">{text}</p>
+        <div class="hgrid">{PARTNERS.filter((p) => p.city === slug).map((p) => (
+          <a class="hcard" href={partnerUrl(p)}>
+            <img src={p.image} alt={p.name} loading="lazy" />
+            <div><b>{p.name}</b><span>{p.district} · Est. {p.founded}</span><small>{p.focus} · {doctorsAt(p.slug).length} partner doctors</small><p>{p.tagline}.</p></div>
+          </a>
+        ))}</div>
+      </section>
+    ))}
+    <h2 class="h2">Partner doctors</h2>
+    <p style="margin:-4px 0 8px">Chief and associate chief physicians first. Every doctor works with an interpreter and a patient coordinator.</p>
+    <div class="dgrid">{PARTNER_DOCTORS.slice(0, 12).map((d) => (
+      <a class="dchip" href={partnerDoctorUrl(d)}><img src={d.photo} alt={d.name} loading="lazy" /><b>{d.name}</b><span>{specBySlug(d.spec).name}</span><small>{d.title}<br />{hospitalOf(d)!.short}</small></a>
+    ))}</div>
+    <p><a class="pill solid" href="/hospitals/doctors">See all {PARTNER_DOCTORS.length} partner doctors</a></p>
+    <h2 class="h2">Online consultation</h2>
+    <div class="infocard" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+      <Icon name="globe" size={44} class="blue" />
+      <div style="flex:1;min-width:240px"><b style="font-size:18px">Talk to a doctor in China before you travel</b><p style="margin:4px 0 0">Video consultation with an interpreter, a review of your reports and scans, a written summary in English and a quote if you need treatment. {online} doctors available.</p></div>
+      <a class="pill solid" href="/online-consultation">Book an online consultation</a>
+    </div>
+    <CtaBand />
+    <p class="disclaimer">Hospital names and facts are shown for planning purposes. Doctor profiles are fictional examples for this design preview; hospital photos marked as illustrative do not show the named hospital.</p>
+  </div>
+</Site>

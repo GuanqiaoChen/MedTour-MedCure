@@ -1,0 +1,34 @@
+---
+import Site from '../../layouts/Site.astro';
+import Icon from '../../components/mx/Icon.astro';
+import CtaBand from '../../components/mx/CtaBand.astro';
+import { WHY, type Why } from '../../data/cn/why';
+import { priceSpan, usd } from '../../data/cn';
+export const getStaticPaths = () => WHY.map((w) => ({ params: { slug: w.slug }, props: { w } }));
+const { w } = Astro.props as { w: Why };
+// {spec/proc} in the copy becomes the live "from" price, so the figures match the procedure pages.
+const fill = (t: string) => t.replace(/\{([a-z-]+)\/([a-z0-9-]+)\}/g, (_, s, p) => usd(priceSpan(s, p).min));
+---
+<Site title={w.title} description={w.lead}>
+  <div class="container page">
+    <p class="crumbs"><a href="/">Home</a> › Why choose us › {w.short}</p>
+    <div class="cols two">
+      <aside class="l">
+        <div class="side-title">Why choose us</div>
+        <ul class="acc">{WHY.map((x) => <li class:list={{ on: x.slug === w.slug }}><a href={`/why-us/${x.slug}`}>{x.short}</a></li>)}</ul>
+      </aside>
+      <div class="body">
+        <div class="why-head"><Icon name={w.icon} class="why-ico" /><h1 class="p-title" style="margin:0">{w.title}</h1></div>
+        <p class="p-sub">{w.lead}</p>
+        <div class="figure"><img src={w.image} alt="" /><span class="label">{w.short}</span></div>
+        <div class="stats3">{w.stats.map(([v, l]) => <div><b>{v}</b><span>{l}</span></div>)}</div>
+        {w.sections.map(([h, t]) => <><h2 class="h2">{h}</h2><p class="just">{fill(t)}</p></>)}
+        {w.steps && <><h2 class="h2">How it works</h2><ol class="steps">{w.steps.map(([k, t]) => <li><b>{k}:</b> {t}</li>)}</ol></>}
+        <h2 class="h2">What you can count on</h2>
+        <ul class="check">{w.checks.map((c) => <li>{c}</li>)}</ul>
+        <p>{w.links.map(([l, h], i) => <>{i > 0 && ' · '}<a class="b" href={h}>{l} ›</a></>)}</p>
+        <CtaBand />
+      </div>
+    </div>
+  </div>
+</Site>

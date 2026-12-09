@@ -2,6 +2,7 @@
 import Site from '../layouts/Site.astro';
 import Ad from '../components/mx/Ad.astro';
 import { CITIES } from '../data/cn';
+import { KINDS } from '../data/cn/blog';
 const SECTIONS: [string, string, [string, string[]][]][] = [
   ['general', 'General information', [
     ['About China', ['Official name: People’s Republic of China', 'Capital: Beijing', 'Population: about 1.4 billion', 'Language: Mandarin Chinese; English is common in international hospitals and hotels', 'Time zone: UTC+8 across the whole country', 'Electricity: 220 V, plug types A, C and I']],
@@ -20,11 +21,13 @@ const SECTIONS: [string, string, [string, string[]][]][] = [
   ]],
 ];
 ---
-<Site title="Visit China for medical care" nav="/china" description="Medical travel to China: visas, arriving, money and safety tips.">
+<Site title="Visit China for medical care" nav="/blog" description="Medical travel to China: visas, arriving, money and safety tips.">
   <section class="hero photo" style="background-image:url(/media/img/li-river.jpg);height:260px">
     <div class="container"><h1 style="font-size:40px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5);margin:0;position:relative">Visit China!</h1><p style="color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.5);position:relative">World-class hospitals, ancient culture and modern cities.</p></div>
   </section>
   <div class="container page">
+    <p class="crumbs"><a href="/">Home</a> › <a href="/blog">Blog</a> › Visit China</p>
+    <nav class="tabs">{KINDS.map(([, l, h]) => <a href={h}>{l}</a>)}<a class="on" href="/china">Visit China</a></nav>
     <div class="cols rt">
       <div class="body">
         <div class="stats3"><div><b>{CITIES.length}</b><span>medical travel destinations</span></div><div><b>1,600+</b><span>Grade 3A hospitals nationwide</span></div><div><b>240 h</b><span>visa-free transit for eligible travelers</span></div></div>

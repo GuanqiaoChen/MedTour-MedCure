@@ -1,0 +1,16 @@
+---
+// Blue conversion band: free quote form or a chat with a coordinator (WhatsApp once SITE.whatsapp is set).
+import Icon from './Icon.astro';
+import { SITE } from '../../config/site';
+interface Props { title?: string; text?: string; quote?: string }
+const { title = 'Ready to plan your treatment?', text = 'Send your reports for a free, written quote, or chat with a patient coordinator now.', quote = '/contact' } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const chat = SITE.whatsapp ? `https://wa.me/${SITE.whatsapp}` : `/chat?${new URLSearchParams({ from: path })}`;
+---
+<div class="cta-band">
+  <div><b>{title}</b><span>{text}</span></div>
+  <div class="acts">
+    <a class="btn-wa" href={chat} target={SITE.whatsapp ? '_blank' : undefined} rel={SITE.whatsapp ? 'noopener' : undefined}><Icon name="whatsapp" />WhatsApp</a>
+    <a class="pill" href={quote}>Get a Free Quote</a>
+  </div>
+</div>

@@ -1,9 +1,9 @@
 ---
 import SpecSidebar from './SpecSidebar.astro';
 import { REVIEWS } from '../../data/cn';
-interface Props { tab: 'images' | 'interviews' | 'stories' | 'reviews'; spec?: string; title: string }
+interface Props { tab: 'interviews' | 'stories' | 'reviews'; spec?: string; title: string }
 const { tab, spec, title } = Astro.props;
-const TABS: [Props['tab'], string, string][] = [['images', 'Illustrative images', '/testimonials'], ['interviews', 'Patient interviews', '/testimonials/interviews'], ['stories', 'Testimonials', '/testimonials/videos'], ['reviews', 'Reviews', '/testimonials/reviews']];
+const TABS: [Props['tab'], string, string][] = [['interviews', 'Patient interviews', '/testimonials'], ['stories', 'Testimonials', '/testimonials/videos'], ['reviews', 'Reviews', '/testimonials/reviews']];
 ---
 <div class="cols two">
   <aside class="l"><SpecSidebar base="reviews" spec={spec} title="All specialities" /></aside>
@@ -12,6 +12,6 @@ const TABS: [Props['tab'], string, string][] = [['images', 'Illustrative images'
     <p class="p-sub">{REVIEWS.length} patient reviews · average rating {(REVIEWS.reduce((a, r) => a + r.rating, 0) / REVIEWS.length).toFixed(1)} out of 5</p>
     <nav class="tabs">{TABS.map(([k, l, h]) => <a href={h} class:list={{ on: k === tab }}>{l}</a>)}</nav>
     <slot />
-    <p class="small muted" style="margin-top:16px">Demo content: reviews, interviews and patients on this preview are fictional samples for design purposes. Images are illustrative.</p>
+    <p class="small muted" style="margin-top:16px">Demo content: reviews, interviews and patients on this preview are fictional samples for design purposes. Video covers are AI-generated placeholders until the patient videos are published.</p>
   </div>
 </div>

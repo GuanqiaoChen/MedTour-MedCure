@@ -5,6 +5,8 @@ export default defineConfig({
   trailingSlash: 'ignore',
   devToolbar: { enabled: false },
   build: { format: 'directory' },
+  // Patient interviews became the first Testimonials tab.
+  redirects: { '/testimonials/interviews': '/testimonials' },
   vite: {
     build: { chunkSizeWarningLimit: 1500 },
   },

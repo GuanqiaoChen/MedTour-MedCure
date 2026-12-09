@@ -1,0 +1,78 @@
+---
+import Site from '../../../layouts/Site.astro';
+import Stars from '../../../components/mx/Stars.astro';
+import MiniReview from '../../../components/mx/MiniReview.astro';
+import CtaBand from '../../../components/mx/CtaBand.astro';
+import { specBySlug, cityBySlug, reviewsByDoctor, clinicPrice, clinicUrl, procUrl, usd, save, type Doctor } from '../../../data/cn';
+import { PARTNER_DOCTORS, hospitalOf, doctorsAt, doctorSlug, partnerUrl, partnerDoctorUrl } from '../../../data/cn/partners';
+export const getStaticPaths = () => PARTNER_DOCTORS.map((d) => ({ params: { slug: doctorSlug(d) }, props: { d } }));
+const { d } = Astro.props as { d: Doctor };
+const h = hospitalOf(d)!;
+const s = specBySlug(d.spec);
+const city = cityBySlug(d.city);
+const he = d.gender === 'f' ? 'She' : 'He';
+const procs = [...s.procedures.filter((p) => d.focus.includes(p.slug)), ...s.procedures.filter((p) => !d.focus.includes(p.slug))];
+const focusNames = s.procedures.filter((p) => d.focus.includes(p.slug)).map((p) => p.name.toLowerCase());
+const list = (a: string[]) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a[0]);
+const revs = reviewsByDoctor(d.id).slice(0, 4);
+const colleagues = doctorsAt(h.slug).filter((x) => x.id !== d.id);
+---
+<Site title={`${d.name}, ${s.doctor} at ${h.short}`} nav="/hospitals" description={`${d.name}, ${d.title.toLowerCase()} in ${s.name.toLowerCase()} at ${h.name}, ${city.name}. ${d.years} years of experience.`}>
+  <div class="container page">
+    <p class="crumbs"><a href="/">Home</a> › <a href="/hospitals">Hospitals & Doctors</a> › <a href="/hospitals/doctors">Partner doctors</a> › {d.name}</p>
+    <div class="cols rt">
+      <div class="body">
+        <div class="dhead">
+          <img class="docpic" src={d.photo} alt={d.name} />
+          <div>
+            <h1 class="p-title">{d.name} <span class="demo-flag">DEMO</span></h1>
+            <p class="p-sub" style="margin:0 0 4px"><b class="blue">{d.title}</b> · {s.name}</p>
+            <div><Stars value={d.rating} sm /> {d.rating.toFixed(1)} · {d.reviews} {d.reviews === 1 ? 'review' : 'reviews'} · {d.years} years’ experience</div>
+            <a class="aff" href={partnerUrl(h)}><img src={h.image} alt="" /><div><b>{h.name}</b><span>Grade 3A partner hospital · {h.district}</span></div></a>
+          </div>
+        </div>
+        <h2 class="h2">About {d.name}</h2>
+        <p class="just">{d.name} is a {d.title.toLowerCase()} in {s.name.toLowerCase()} at {h.name}, with {d.years} years of experience and {d.performed} procedures performed. {he} focuses on {list(focusNames)}.</p>
+        <p class="just">{he} sees international patients every week with a medical interpreter and a patient coordinator, and also consults at <a href={clinicUrl(d)}>{d.clinic}</a> in {d.district}, {city.name}. {he} speaks {list(d.languages)}.</p>
+        <div class="infocard"><dl>
+          <dt>Hospital</dt><dd><a href={partnerUrl(h)}>{h.name}</a></dd>
+          <dt>Specialty</dt><dd><a href={`/specialties/${s.slug}`}>{s.name}</a></dd>
+          <dt>Title</dt><dd>{d.title}</dd>
+          <dt>Languages</dt><dd>{d.languages.join(', ')}</dd>
+          <dt>First consultation</dt><dd>USD {d.firstCost}</dd>
+          {d.online && <><dt>Online consultation</dt><dd>USD {d.onlineCost} · <a href={`/online-consultation/${s.slug}`}>book by video</a></dd></>}
+          <dt>Hours</dt><dd>{d.hours}</dd>
+        </dl></div>
+        <h2 class="h2">Treatments and prices</h2>
+        <table class="tbl">
+          <thead><tr><th>Treatment</th><th>Price</th><th>Save</th><th>Hospital stay</th></tr></thead>
+          <tbody>{procs.map((p) => (
+            <tr class="link" data-href={procUrl(s.slug, p.slug)}><td><a href={procUrl(s.slug, p.slug)}>{p.name}</a>{d.focus.includes(p.slug) && <small class="muted"> · focus</small>}</td><td class="num">{usd(clinicPrice(d, p))}</td><td class="save">{save(p)}%</td><td>{p.stay}</td></tr>
+          ))}</tbody>
+        </table>
+        <div class="grid2">
+          <div><h2 class="h3">Education</h2><ul class="check blue">{d.education.map((e) => <li>{e}</li>)}</ul></div>
+          <div><h2 class="h3">Certifications</h2><ul class="check blue">{d.certs.map((e) => <li>{e}</li>)}</ul></div>
+        </div>
+        {revs.length > 0 && <><h2 class="h2">Patient reviews</h2><div class="grid2">{revs.map((r) => <MiniReview r={r} />)}</div></>}
+        {colleagues.length > 0 && <>
+          <h2 class="h2">Other partner doctors at {h.short}</h2>
+          <div class="dgrid">{colleagues.map((x) => <a class="dchip" href={partnerDoctorUrl(x)}><img src={x.photo} alt={x.name} loading="lazy" /><b>{x.name}</b><span>{specBySlug(x.spec).name}</span><small>{x.title}</small></a>)}</div>
+        </>}
+        <CtaBand title={`Book with ${d.name}`} text="Send your reports for a free, written quote, or chat with a patient coordinator now." quote={`/contact?doctor=${d.id}`} />
+        <p class="disclaimer">Demo profile: this doctor, the reviews and the figures are fictional examples for design preview.</p>
+      </div>
+      <aside class="r">
+        <div class="box">
+          <h4>{h.short}</h4>
+          <a href={partnerUrl(h)}><img src={h.image} alt="" style="width:100%;height:150px;object-fit:cover" /></a>
+          <div class="pad"><b>{h.name}</b><br /><span class="small muted">{h.district} · Est. {h.founded}</span><p class="small" style="margin:6px 0 0">{h.tagline}.</p><a class="b" href={partnerUrl(h)}>Hospital profile ›</a></div>
+        </div>
+        <div class="box">
+          <h4>Benefits</h4>
+          <div class="pad"><ul class="check"><li>Senior specialist at a Grade 3A hospital</li><li>Seen within 72 hours</li><li>Interpreter at every appointment</li><li>Written quote before you travel</li><li>English reports to take home</li></ul></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</Site>

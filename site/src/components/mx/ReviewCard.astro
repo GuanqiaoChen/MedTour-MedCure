@@ -8,6 +8,7 @@ const { r, limit = 150 } = Astro.props;
 const cut = r.text.length > limit ? r.text.slice(0, limit).replace(/\s+\S*$/, '') : r.text;
 ---
 <article class="rcard">
+  <a class="stretch" href={reviewUrl(r)} aria-label={`Read the full review by ${r.name}`}></a>
   <Stars value={r.rating} />
   <q>{cut}{cut !== r.text && <> ... <a href={reviewUrl(r)}>Read more.</a></>}</q>
   <div class="who">

@@ -1,0 +1,101 @@
+---
+import Site from '../layouts/Site.astro';
+import Icon from '../components/mx/Icon.astro';
+import CtaBand from '../components/mx/CtaBand.astro';
+import { specBySlug, procUrl } from '../data/cn';
+import { PARTNERS, PARTNER_DOCTORS, hospitalOf, partnerUrl, partnerDoctorUrl } from '../data/cn/partners';
+const quote = `/contact?topic=${encodeURIComponent('Health Checkups + Tourism')}`;
+const hc = specBySlug('health-checkups');
+const hospitals = PARTNERS.filter((p) => p.checkup);
+const doctors = PARTNER_DOCTORS.filter((d) => d.spec === 'health-checkups');
+const ITIN: { title: string; days: string; img: string; plan: [string, string][] }[] = [
+  { title: 'Beijing', days: '5 days', img: '/media/img/beijing-forbidden-city.jpg', plan: [
+    ['Day 1', 'Airport pickup, hotel check-in and a briefing with your coordinator.'],
+    ['Day 2', 'Checkup at a partner hospital in the morning; Forbidden City and Jingshan Park in the afternoon.'],
+    ['Day 3', 'Mutianyu section of the Great Wall with a private driver.'],
+    ['Day 4', 'Results consultation with the doctor and your English report; Temple of Heaven and hutong walk.'],
+    ['Day 5', 'Summer Palace, then airport drop-off.'],
+  ] },
+  { title: 'Shanghai', days: '5 days', img: '/media/img/shanghai-bund-night.jpg', plan: [
+    ['Day 1', 'Airport pickup, hotel check-in and an evening on the Bund.'],
+    ['Day 2', 'Checkup at a partner hospital in the morning; Yu Garden and the old town in the afternoon.'],
+    ['Day 3', 'Day trip to the water town of Zhujiajiao or Suzhou’s classical gardens.'],
+    ['Day 4', 'Results consultation and English report; French Concession and Lujiazui skyline.'],
+    ['Day 5', 'Free morning, then airport drop-off.'],
+  ] },
+  { title: 'Beijing + Shanghai', days: '8 days', img: '/media/img/shanghai-skyline-dusk.jpg', plan: [
+    ['Day 1 - 2', 'Beijing: arrival, then your checkup and the Forbidden City.'],
+    ['Day 3', 'Great Wall at Mutianyu.'],
+    ['Day 4', 'Results consultation; high-speed train to Shanghai (about 4.5 hours).'],
+    ['Day 5 - 6', 'Shanghai: the Bund, Yu Garden and a water-town day trip.'],
+    ['Day 7 - 8', 'Follow-up visit if needed, free time and airport drop-off.'],
+  ] },
+];
+const STEPS: [string, string][] = [['Tell us', 'your age, health history and the cities you would like to see.'], ['We recommend', 'a checkup package and a hospital, and build your itinerary.'], ['You receive', 'one written quote for the checkup, hotel, guide and transfers.'], ['We book', 'the hospital, hotel, tours and your visa invitation letter if needed.'], ['You travel', 'with a coordinator and interpreter by your side, and take your English report home.']];
+const FAQ: [string, string][] = [
+  ['Why is there no fixed price?', 'Every package combines a checkup chosen for your age and health history with the hotel, guide and tours you prefer, so we quote it as one tailored package. Checkup prices on their own are listed on our Pricing page.'],
+  ['How long until I get my results?', 'Most results are ready within 24 hours, imaging reports within 1 - 2 days. The doctor goes through them with you and your interpreter before you leave.'],
+  ['What if the checkup finds something?', 'Your doctor explains the finding and, if needed, arranges further tests or a specialist consultation during your stay. Your coordinator adjusts the itinerary for you.'],
+  ['Can my partner or family come?', 'Yes. Companions can join every tour, and many couples book a checkup for both.'],
+];
+---
+<Site title="Health Checkups + Tourism in Beijing and Shanghai" description="Combine a comprehensive health checkup at a leading Grade 3A hospital with a guided stay in Beijing or Shanghai. Tailored packages, free quote.">
+  <section class="hero photo" style="background-image:url(/media/img/beijing-forbidden-city.jpg);height:280px">
+    <div class="container">
+      <p style="position:relative;margin:0 0 6px"><span class="demo-flag" style="background:#e5a021;color:#fff;border-color:#e5a021">MOST POPULAR</span></p>
+      <h1 style="font-size:40px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5);margin:0;position:relative">Health Checkups + Tourism</h1>
+      <p style="color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.5);position:relative;max-width:640px">A comprehensive checkup at one of China’s top hospitals, and a guided stay in Beijing or Shanghai while your results come in.</p>
+      <p style="position:relative;margin:0"><a class="pill solid" href={quote}>Get a Free Quote</a></p>
+    </div>
+  </section>
+  <div class="container page">
+    <p class="crumbs"><a href="/">Home</a> › Health Checkups + Tourism</p>
+    <div class="stats3"><div><b>24 h</b><span>most checkup results</span></div><div><b>Grade 3A</b><span>partner hospitals in Beijing and Shanghai</span></div><div><b>5 - 8 days</b><span>checkup, results and sightseeing</span></div></div>
+    <h2 class="h2">Sample itineraries</h2>
+    <p>Every package is tailored. These are typical plans; tell us what you would like to see and we will build yours.</p>
+    <div class="itin">{ITIN.map((t) => (
+      <div class="pkg">
+        <img src={t.img} alt={t.title} loading="lazy" />
+        <h3>{t.title}<small>{t.days}</small></h3>
+        <ol>{t.plan.map(([d, x]) => <li><b>{d}:</b> {x}</li>)}</ol>
+        <a class="pill solid" href={quote} style="align-self:flex-start;margin-top:auto">Get a Free Quote</a>
+      </div>
+    ))}</div>
+    <div class="incl">
+      <div>
+        <h3 class="h3">What’s included</h3>
+        <ul class="check">
+          <li>Checkup package at a partner hospital, chosen with you</li>
+          <li>Results consultation and English report</li>
+          <li>Airport pickup and drop-off, private transfers</li>
+          <li>Coordinator and medical interpreter at the hospital</li>
+          <li>Hotel near the hospital and the sights</li>
+          <li>English-speaking guide and tickets for the tours in your plan</li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="h3">Not included</h3>
+        <ul class="dash">
+          <li>International flights and your visa</li>
+          <li>Meals other than hotel breakfast</li>
+          <li>Further tests or treatment after your results, quoted separately if you need them</li>
+        </ul>
+      </div>
+    </div>
+    <h2 class="h2">Checkup options</h2>
+    <ul class="check blue" style="columns:2">{hc.procedures.map((p) => <li><a href={procUrl(hc.slug, p.slug)}>{p.name}</a></li>)}</ul>
+    <p class="small muted">Checkup prices on their own: <a href="/pricing">see Pricing</a>.</p>
+    <h2 class="h2">Where you have your checkup</h2>
+    <div class="hgrid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">{hospitals.map((p) => (
+      <a class="hcard" href={partnerUrl(p)}><img src={p.image} alt={p.name} loading="lazy" /><div><b>{p.name}</b><span>{p.district}</span><p>{p.tagline}.</p></div></a>
+    ))}
+    {doctors.map((d) => (
+      <a class="dchip" href={partnerDoctorUrl(d)} style="border:1px solid #e3e3e3;border-radius:6px;padding:16px 8px;background:#fff"><img src={d.photo} alt={d.name} loading="lazy" /><b>{d.name}</b><span>Health checkups</span><small>{d.title}<br />{hospitalOf(d)!.short}</small></a>
+    ))}</div>
+    <h2 class="h2">How it works</h2>
+    <ol class="steps">{STEPS.map(([k, t]) => <li><b>{k}</b> {t}</li>)}</ol>
+    <h2 class="h2">Questions</h2>
+    <div style="max-width:900px">{FAQ.map(([q, a]) => <details class="faq-item"><summary>{q}</summary><div>{a}</div></details>)}</div>
+    <CtaBand title="Plan your checkup trip" text="Tell us your dates and interests and we will send one written quote for everything." quote={quote} />
+  </div>
+</Site>

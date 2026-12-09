@@ -2,6 +2,7 @@
 import DoctorCard from './DoctorCard.astro';
 import Pager from './Pager.astro';
 import Ad from './Ad.astro';
+import HdTabs from './HdTabs.astro';
 import { SPECIALTIES, DOCTORS, type Doctor } from '../../data/cn';
 interface Props { docs: Doctor[]; page?: number; pages?: number; spec?: string }
 const { docs, page = 1, pages = 1, spec } = Astro.props;
@@ -10,6 +11,8 @@ const groups: [string, 'non-surgical' | 'surgical'][] = [['Non surgical', 'non-s
 const total = DOCTORS.filter((d) => d.online && (!spec || d.spec === spec)).length;
 const name = spec ? SPECIALTIES.find((s) => s.slug === spec)!.name : '';
 ---
+<p class="crumbs"><a href="/">Home</a> › <a href="/hospitals">Hospitals & Doctors</a> › Online consultation</p>
+<HdTabs tab="online" />
 <div class="cols">
   <aside class="l">
     <div class="side-title">Online specialties</div>

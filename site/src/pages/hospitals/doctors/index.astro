@@ -1,0 +1,34 @@
+---
+import Site from '../../../layouts/Site.astro';
+import HdTabs from '../../../components/mx/HdTabs.astro';
+import CtaBand from '../../../components/mx/CtaBand.astro';
+import { specBySlug } from '../../../data/cn';
+import { PARTNERS, PARTNER_DOCTORS, hospitalOf, partnerDoctorUrl } from '../../../data/cn/partners';
+---
+<Site title="Partner doctors in Beijing and Shanghai" nav="/hospitals" description={`${PARTNER_DOCTORS.length} senior doctors at our ten partner hospitals in Beijing and Shanghai.`}>
+  <div class="container page">
+    <p class="crumbs"><a href="/">Home</a> › <a href="/hospitals">Hospitals & Doctors</a> › Partner doctors</p>
+    <h1 class="p-title">Partner doctors</h1>
+    <p class="p-sub">{PARTNER_DOCTORS.length} doctors at our ten partner hospitals, most senior first. Every doctor works with an interpreter and a patient coordinator.</p>
+    <HdTabs tab="doctors" />
+    <div class="filters" id="filters" role="group" aria-label="Filter by hospital">
+      <button type="button" class="on" data-f="">All</button>
+      <button type="button" data-f="beijing">Beijing</button>
+      <button type="button" data-f="shanghai">Shanghai</button>
+      {PARTNERS.map((p) => <button type="button" data-f={p.slug}>{p.short}</button>)}
+    </div>
+    <div class="dgrid" id="dgrid">{PARTNER_DOCTORS.map((d) => {
+      const h = hospitalOf(d)!;
+      return <a class="dchip" href={partnerDoctorUrl(d)} data-k={`${h.city} ${h.slug}`}><img src={d.photo} alt={d.name} loading="lazy" /><b>{d.name}</b><span>{specBySlug(d.spec).name}</span><small>{d.title}<br />{h.name}</small></a>;
+    })}</div>
+    <CtaBand title="Not sure which doctor is right for you?" text="Send your reports and a coordinator will match you with the right specialist, free of charge." />
+    <p class="disclaimer">Doctor profiles are fictional examples for this design preview.</p>
+  </div>
+</Site>
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('#filters button');
+  btns.forEach((b) => b.addEventListener('click', () => {
+    btns.forEach((x) => x.classList.toggle('on', x === b));
+    document.querySelectorAll<HTMLElement>('#dgrid .dchip').forEach((c) => { c.hidden = !!b.dataset.f && !c.dataset.k!.split(' ').includes(b.dataset.f!); });
+  }));
+</script>

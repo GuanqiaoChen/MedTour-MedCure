@@ -1,14 +1,34 @@
 ---
 import Site from '../../layouts/Site.astro';
 import TestiShell from '../../components/mx/TestiShell.astro';
-import { SPECIALTIES } from '../../data/cn';
-const imgs = SPECIALTIES.flatMap((s) => [[`/demo/specialties/${s.slug}.jpg`, s.name, s.slug], [`/demo/clinics/${s.slug}-1.jpg`, `${s.name} clinic`, s.slug]]);
+import VideoCover from '../../components/mx/VideoCover.astro';
+import Stars from '../../components/mx/Stars.astro';
+import { REVIEWS, doctorById, specBySlug, cityBySlug, clinicUrl, mdy } from '../../data/cn';
+const seen = new Set<string>();
+const picks = REVIEWS.filter((r) => r.avatar && r.doctor && r.rating === 5 && r.text.length > 220 && !seen.has(r.region) && seen.add(r.region)).slice(0, 12);
+const TIPS = ['Send all your reports early, the review is much faster.', 'Ask for the written quote and read what is included.', 'Plan a few extra days to rest before flying.', 'Use the coordinator, they make everything easier.', 'Bring a companion if you can.', 'Do an online consultation first, it removes the stress.'];
 ---
-<Site title="Patient testimonials and illustrative images" nav="/testimonials">
+<Site title="Patient interviews" nav="/testimonials">
   <div class="container page">
-    <TestiShell tab="images" title="Testimonials">
-      <p>Illustrative images of the treatments and clinic settings in our network, by specialty.</p>
-      <div class="grid3">{imgs.map(([src, cap, slug]) => <a class="ph" href={`/specialties/${slug}`} style="color:inherit"><img src={src} alt="" loading="lazy" /><figcaption>{cap} · illustrative image</figcaption></a>)}</div>
+    <TestiShell tab="interviews" title="Patient interviews">
+      <p>Patients from {picks.length} countries talk about their treatment in China, from the first call to the trip home.</p>
+      <div class="vgrid">{picks.map((r, i) => {
+        const d = doctorById(r.doctor!); const s = specBySlug(d.spec); const p = s.procedures.find((x) => x.slug === r.proc)!; const city = cityBySlug(d.city).name;
+        return (
+          <figure>
+            <VideoCover img={`/demo/videos/iv-${r.id}.jpg`} title={`${r.name.split(' ')[0]}: ${p.name} in ${city}`} />
+            <figcaption>
+              <b>{r.name} · {r.from}</b>
+              <span>{p.name} with <a href={clinicUrl(d)}>{d.name}</a>, {city} · {mdy(r.date)}</span>
+              <details class="iv-more"><summary>Read the interview</summary>
+                <Stars value={5} sm />
+                <p><b>How was your experience?</b> {r.text}</p>
+                <p><b>What would you tell other patients?</b> {TIPS[i % TIPS.length]}</p>
+              </details>
+            </figcaption>
+          </figure>
+        );
+      })}</div>
     </TestiShell>
   </div>
 </Site>

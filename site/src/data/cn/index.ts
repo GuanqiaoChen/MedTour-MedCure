@@ -10,7 +10,7 @@ export { SPECIALTIES, specBySlug, ALL_PROCEDURES, save };
 export type { Specialty, Procedure };
 
 export type City = {
-  slug: string; name: string; province: string; group: 'gateway' | 'coast' | 'big'; tagline: string; lat: number; lon: number; pop: string; airport: string;
+  slug: string; name: string; province: string; group: 'mega' | 'popular' | 'gateway' | 'coast'; tagline: string; lat: number; lon: number; pop: string; airport: string;
   photo?: string; intro: string; overview: string; climate: number[]; best: string; districts: string[]; neighbors: string[][]; crossing: string[][];
   flights: string[]; move: string; stay: number[]; consulate: string; attractions: string[][]; daytrips: string[][]; events: string[][];
   advantages: string[]; ratings: string[]; food: string;
@@ -27,12 +27,25 @@ export type Review = {
 };
 export type Credit = { title: string; thumb: string; page: string; license: string; artist: string; licenseUrl: string; file: string };
 
-export const CITIES = citiesJson as City[];
+// Cities in display order: mega cities, popular cities (the other big cities), gateway cities, then coasts & islands.
+const MEGA = ['beijing', 'shanghai', 'guangzhou', 'shenzhen'];
+const POPULAR_FIRST = ['chongqing', 'xian'];
+const GROUP_ORDER = ['mega', 'popular', 'gateway', 'coast'];
+const regroup = (c: { slug: string; group: string }) => (MEGA.includes(c.slug) ? 'mega' : c.group === 'big' ? 'popular' : c.group);
+const rank = (c: { slug: string; group: string }) => {
+  const g = regroup(c);
+  const within = g === 'mega' ? MEGA.indexOf(c.slug) : g === 'popular' && POPULAR_FIRST.includes(c.slug) ? POPULAR_FIRST.indexOf(c.slug) - 10 : 0;
+  return GROUP_ORDER.indexOf(g) * 100 + within;
+};
+export const CITIES = (citiesJson as (Omit<City, 'group'> & { group: string })[])
+  .map((c, i) => ({ c, i }))
+  .sort((a, b) => rank(a.c) - rank(b.c) || a.i - b.i)
+  .map(({ c }) => ({ ...c, group: regroup(c) }) as City);
 export const DOCTORS = doctorsJson as Doctor[];
 export const REVIEWS = reviewsJson as Review[];
 export const CREDITS = creditsJson as Record<string, Credit>;
 
-export const GROUPS: [City['group'], string][] = [['gateway', 'Gateway cities'], ['coast', 'Coast & islands'], ['big', 'Big cities']];
+export const GROUPS: [City['group'], string][] = [['mega', 'Mega cities'], ['popular', 'Popular cities'], ['gateway', 'Gateway cities'], ['coast', 'Coasts & islands']];
 export const cityBySlug = (s: string) => CITIES.find((c) => c.slug === s)!;
 export const doctorById = (id: string) => DOCTORS.find((d) => d.id === id)!;
 export const doctorsBySpec = (s: string) => DOCTORS.filter((d) => d.spec === s);
@@ -65,3 +78,9 @@ export const cityLow = (citySlug: string, p: Procedure) => {
 };
 // Reviews list 25 per page, newest first; this finds the page that shows a given review.
 export const reviewUrl = (r: Review) => { const p = Math.floor(REVIEWS.indexOf(r) / 25) + 1; return `/testimonials/reviews${p > 1 ? '/page/' + p : ''}#${r.id}`; };
+// Lowest and highest clinic price for a procedure across the doctors of its specialty (the "from" price on procedure pages).
+export const priceSpan = (specSlug: string, procSlug: string) => {
+  const s = specBySlug(specSlug); const p = s.procedures.find((x) => x.slug === procSlug)!;
+  const prices = doctorsBySpec(specSlug).map((d) => clinicPrice(d, p));
+  return { s, p, min: Math.min(...prices), max: Math.max(...prices) };
+};

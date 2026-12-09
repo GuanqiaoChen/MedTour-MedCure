@@ -1,0 +1,11 @@
+---
+// Placeholder video cover in the YouTube player look (channel badge, title, red play button), linking out to the video.
+import { SITE } from '../../config/site';
+interface Props { img: string; title: string; href?: string; portrait?: boolean }
+const { img, title, href = SITE.youtube, portrait } = Astro.props;
+---
+<a class="yt" href={href} target="_blank" rel="noopener" aria-label={`Watch on YouTube: ${title}`}>
+  <span class:list={['yt-frame', { portrait }]}><img src={img} alt="" loading="lazy" /></span>
+  <span class="yt-top"><i class="yt-ch"><i></i></i><span><b>{title}</b><small>{SITE.name}</small></span></span>
+  <span class="yt-play" aria-hidden="true"></span>
+</a>

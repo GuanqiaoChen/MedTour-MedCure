@@ -7,7 +7,7 @@ interface Props { list: Article[]; page?: number; pages?: number; kind?: string;
 const { list, page = 1, pages = 1, kind = 'all', topic } = Astro.props;
 const tslug = (t: string) => 'topic-' + t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 ---
-<nav class="tabs">{KINDS.map(([k, l, h]) => <a href={h} class:list={{ on: k === kind && !topic }}>{l}</a>)}</nav>
+<nav class="tabs">{KINDS.map(([k, l, h]) => <a href={h} class:list={{ on: k === kind && !topic }}>{l}</a>)}<a href="/china">Visit China</a></nav>
 <div class="cols two">
   <aside class="l">
     <div class="side-title">Topics</div>

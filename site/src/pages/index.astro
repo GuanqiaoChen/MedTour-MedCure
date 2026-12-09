@@ -3,12 +3,20 @@ import Site from '../layouts/Site.astro';
 import Icon from '../components/mx/Icon.astro';
 import ReviewCard from '../components/mx/ReviewCard.astro';
 import Finder from '../components/mx/Finder.astro';
-import { FEATURED } from '../data/cn/conditions';
-import { REVIEWS, DOCTORS, CITIES, SPECIALTIES } from '../data/cn';
+import { REVIEWS, DOCTORS, CITIES, SPECIALTIES, specBySlug } from '../data/cn';
+import { PARTNERS, PARTNER_DOCTORS, hospitalOf, partnerUrl, partnerDoctorUrl } from '../data/cn/partners';
+import { WHY } from '../data/cn/why';
 
 // Featured testimonies: five-star reviews with a photo, one per specialty and one per opening line, newest first.
 const seen = new Set<string>();
 const opening = (t: string) => (t.startsWith('Dr. ') ? 'Dr.' : t.replace(/^My \w+ found/, 'My found').split(' ').slice(0, 2).join(' '));
+// Featured topics on one row: the checkup + tourism package first, health checkups second, then three popular treatments.
+const TOPICS: [string, string][] = [
+  ['Dental Implants', '/specialties/dentistry/dental-implant'],
+  ['Knee Replacement', '/specialties/orthopedist/knee-replacement'],
+  ['IVF', '/specialties/fertility-clinic/ivf'],
+];
+const seniors = PARTNER_DOCTORS.filter((d) => d.title !== 'Attending Physician');
 const featured = REVIEWS.filter((r) => r.rating === 5 && r.avatar && r.doctor && r.text.length > 170 && !seen.has(r.spec!) && !seen.has(opening(r.text)) && seen.add(r.spec!) && seen.add(opening(r.text))).slice(0, 12);
 ---
 <Site title="MedTour MedCure" description="China’s verified doctors and hospitals for medical tourism: compare prices, read patient reviews and get seen within 72 hours.">
@@ -22,7 +30,11 @@ const featured = REVIEWS.filter((r) => r.rating === 5 && r.avatar && r.doctor &&
   <section class="topics" aria-label="Featured topics">
     <div class="container">
       <h3>Featured topics</h3>
-      <ul>{FEATURED.map(([t, h]) => <li><a href={h}>{t}</a></li>)}</ul>
+      <ul class="one">
+        <li><a class="t1" href="/health-checkups-tourism"><Icon name="plane" />Health Checkups + Tourism<em>New</em></a></li>
+        <li><a class="t2" href="/specialties/health-checkups"><Icon name="pulse" />Health Checkups</a></li>
+        {TOPICS.map(([t, h]) => <li><a href={h}>{t}</a></li>)}
+      </ul>
     </div>
   </section>
 
@@ -32,22 +44,22 @@ const featured = REVIEWS.filter((r) => r.rating === 5 && r.avatar && r.doctor &&
       <p class="lead">Experience China’s top-ranked certified health professionals and service providers in Medical Tourism. Receive the best medical treatment in the country with <a href="/specialties">savings of up to 80%.</a></p>
       <p class="lead" style="margin-top:22px">{DOCTORS.length} verified doctors, {SPECIALTIES.length} specialties and {CITIES.length} cities. Travel for fast, affordable health care with:</p>
       <ul class="feats">
-        <li>
+        <li><a href={`/why-us/${WHY[0].slug}`}>
           <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="24" r="14"/><path d="M32 15l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2-4.5-4.4 6.2-.9z"/><path d="M23 35l-5 20 9-4 5 7 5-7 9 4-5-20"/></svg>
-          <b>World-class medical care and doctors</b>
-        </li>
-        <li>
+          <b>World-class medical care and doctors</b><i>Learn more ›</i>
+        </a></li>
+        <li><a href={`/why-us/${WHY[1].slug}`}>
           <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="36" cy="34" r="20"/><path d="M36 22v12l8 5"/><path d="M4 26h8M2 34h8M4 42h8"/><path d="M30 6h12M36 6v8"/></svg>
-          <b>Seen by a doctor in China within 72 hours, no waiting</b>
-        </li>
-        <li>
+          <b>Seen by a doctor in China within 72 hours, no waiting</b><i>Learn more ›</i>
+        </a></li>
+        <li><a href={`/why-us/${WHY[2].slug}`}>
           <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 34l26-26h20v20L28 54z"/><circle cx="45" cy="19" r="4"/><path d="M26 30c-3-3-1-7 3-7s6 3 4 6-6 3-4 7 7 3 8 0M30 21v3M31 39v3"/></svg>
-          <b>Ultra-low cost, no sky-high medical bills abroad</b>
-        </li>
-        <li>
+          <b>Ultra-low cost, no sky-high medical bills abroad</b><i>Learn more ›</i>
+        </a></li>
+        <li><a href={`/why-us/${WHY[3].slug}`}>
           <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14h28a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H18l-8 7v-7H6a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z"/><path d="M38 24h18a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4h-2v7l-8-7H32a4 4 0 0 1-4-4v-6"/><path d="M11 25h18M11 30h11"/></svg>
-          <b>Escort and interpreter throughout your care</b>
-        </li>
+          <b>Escort and interpreter throughout your care</b><i>Learn more ›</i>
+        </a></li>
       </ul>
       <p class="more-link"><a href="/about-us#verification">Learn more about our verification process</a></p>
     </div>
@@ -74,6 +86,36 @@ const featured = REVIEWS.filter((r) => r.rating === 5 && r.avatar && r.doctor &&
     </div>
   </section>
 
+  <section class="partners">
+    <div class="container">
+      <h2 class="h-title" style="font-size:30px">Our partnered hospitals.</h2>
+      <p class="sub">Five of Beijing’s and five of Shanghai’s leading Grade 3A hospitals, with senior specialists who see our patients.</p>
+      <div class="slider" data-page>
+        <button class="arrow prev" type="button" aria-label="Previous hospitals"><Icon name="left" /></button>
+        <div class="track p5">{PARTNERS.map((h) => (
+          <a class="hcard" href={partnerUrl(h)}>
+            <img src={h.image} alt={h.name} loading="lazy" />
+            <div><b>{h.name}</b><span>{h.cityName} · Grade 3A</span><small>{h.focus}</small></div>
+          </a>
+        ))}</div>
+        <button class="arrow next" type="button" aria-label="More hospitals"><Icon name="right" /></button>
+      </div>
+      <h3 class="h-row">Our partnered doctors.</h3>
+      <p class="sub" style="font-size:16px;margin-bottom:12px">Chief and associate chief physicians at our partner hospitals.</p>
+      <div class="slider" data-page>
+        <button class="arrow prev" type="button" aria-label="Previous doctors"><Icon name="left" /></button>
+        <div class="track p8">{seniors.map((d) => (
+          <a class="dchip" href={partnerDoctorUrl(d)}>
+            <img src={d.photo} alt={d.name} loading="lazy" />
+            <b>{d.name}</b><span>{specBySlug(d.spec).name}</span><small>{d.title}<br />{hospitalOf(d)!.short}</small>
+          </a>
+        ))}</div>
+        <button class="arrow next" type="button" aria-label="More doctors"><Icon name="right" /></button>
+      </div>
+      <div class="testi-links"><a href="/hospitals">See all partner hospitals</a><a href="/hospitals/doctors">See all partner doctors</a></div>
+    </div>
+  </section>
+
   <section class="testi">
     <div class="container">
       <h2 class="h-title" style="font-size:30px">Patient testimonies.</h2>
@@ -88,12 +130,19 @@ const featured = REVIEWS.filter((r) => r.rating === 5 && r.avatar && r.doctor &&
     </div>
   </section>
   <script>
-    const track = document.getElementById('track')!;
-    const step = () => (track.firstElementChild as HTMLElement).offsetWidth + 44;
-    document.querySelector('.arrow.prev')!.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
-    document.querySelector('.arrow.next')!.addEventListener('click', () => {
-      const end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
-      track.scrollTo({ left: end ? 0 : track.scrollLeft + step(), behavior: 'smooth' });
+    // Every carousel on the page: arrows move one card (testimonies) or one full row (data-page), wrapping at the end.
+    document.querySelectorAll<HTMLElement>('.slider').forEach((slider) => {
+      const track = slider.querySelector<HTMLElement>('.track')!;
+      const page = slider.hasAttribute('data-page');
+      const step = () => (page ? track.clientWidth + parseFloat(getComputedStyle(track).columnGap || '0') : (track.firstElementChild as HTMLElement).offsetWidth + 44);
+      slider.querySelector('.arrow.prev')!.addEventListener('click', () => {
+        const start = page && track.scrollLeft <= 4;
+        track.scrollTo({ left: start ? track.scrollWidth : track.scrollLeft - step(), behavior: 'smooth' });
+      });
+      slider.querySelector('.arrow.next')!.addEventListener('click', () => {
+        const end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+        track.scrollTo({ left: end ? 0 : track.scrollLeft + step(), behavior: 'smooth' });
+      });
     });
   </script>
 </Site>

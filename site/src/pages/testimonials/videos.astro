@@ -1,6 +1,7 @@
 ---
 import Site from '../../layouts/Site.astro';
 import TestiShell from '../../components/mx/TestiShell.astro';
+import VideoCover from '../../components/mx/VideoCover.astro';
 import { STORIES } from '../../data/stories';
 ---
 <Site title="Patient stories" nav="/testimonials">
@@ -8,7 +9,7 @@ import { STORIES } from '../../data/stories';
     <TestiShell tab="stories" title="Patient stories">
       {STORIES.map((s) => (
         <article class="list-row vid">
-          <img src={s.image} alt="" loading="lazy" style="width:220px;height:150px" />
+          <VideoCover img={`/demo/videos/st-${s.slug}.jpg`} title={s.headline} portrait />
           <div>
             <h3>{s.headline}</h3>
             <small>{s.patient} · {s.origin} · {s.treatment}</small>

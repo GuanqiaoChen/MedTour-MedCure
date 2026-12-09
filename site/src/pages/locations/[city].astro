@@ -18,7 +18,7 @@ const EVENT_LABEL: Record<string, string> = { expo: 'Trade fair', marathon: 'Spo
   'torch-festival': 'Festival', seagulls: 'Nature', 'folk-festival': 'Festival', 'ice-festival': 'Festival', 'snow-sculpture': 'Festival', concert: 'Music', 'beer-festival': 'Food & drink', 'night-market': 'Food & drink',
   ski: 'Sports', 'horse-festival': 'Festival', fireworks: 'Show', regatta: 'Sports', 'temple-fair': 'Festival', conference: 'Conference', surf: 'Sports', 'mid-autumn': 'Festival', blossom: 'Nature',
   'film-festival': 'Film', 'art-fair': 'Art', 'food-festival': 'Food & drink', opera: 'Theater', tea: 'Culture', 'tidal-bore': 'Nature', tennis: 'Sports', fountain: 'Show', cruise: 'Tour', 'autumn-leaves': 'Nature', 'martial-arts': 'Culture' };
-const groupLabel = { gateway: 'Gateway city', coast: 'Coast & islands', big: 'Big city' }[c.group];
+const groupLabel = { mega: 'Mega city', popular: 'Popular city', gateway: 'Gateway city', coast: 'Coasts & islands' }[c.group];
 ---
 <Site title={`Medical tourism in ${c.name}, China`} nav="/locations" description={`${c.intro} Doctors, hotels, arriving, safety tips and things to do in ${c.name}.`}>
   <div class="container page">
