@@ -14,6 +14,11 @@ const { title, description = 'Find verified doctors and hospitals in China for t
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const active = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/')) || nav === href;
 const fullTitle = title === SITE.name ? title : `${title} | ${SITE.name}`;
+// The WhatsApp button opens the coordinator chat and tells it which page the visitor came from.
+const topic = title === SITE.name ? '' : title.split(/[:|]/)[0].trim();
+const chatHref = SITE.whatsapp
+  ? `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(`Hello ${SITE.name}, I would like to know more${topic ? ` about ${topic}` : ''}.`)}`
+  : `/chat?${new URLSearchParams(topic ? { from: path, t: topic } : { from: path })}`;
 ---
 <!doctype html>
 <html lang="en">
@@ -87,6 +92,9 @@ const fullTitle = title === SITE.name ? title : `${title} | ${SITE.name}`;
       <p class="foot-copy">© {SITE.year} {SITE.name}. All rights reserved.</p>
     </div>
   </footer>
+  {path !== '/chat' && (
+    <a class="wa-float" href={chatHref} target={SITE.whatsapp ? '_blank' : undefined} rel={SITE.whatsapp ? 'noopener' : undefined} aria-label="Chat with a patient coordinator on WhatsApp" title="Chat with us on WhatsApp"><Icon name="whatsapp" /></a>
+  )}
   <script>
     const loc = document.getElementById('loc')!;
     const btn = loc.querySelector('button')!;

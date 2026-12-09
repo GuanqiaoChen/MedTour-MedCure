@@ -6,6 +6,9 @@ export const SITE = {
   email: 'care@medtour-medcure.com',
   phone: '+86 400 000 0000',
   hotline: '24/7 International Patient Line',
+  // WhatsApp Business number, digits only with country code (e.g. '8613800000000'). While empty, the WhatsApp button
+  // opens the on-site coordinator chat preview (/chat); once set, it opens WhatsApp with a pre-filled message.
+  whatsapp: '',
   year: 2026,
 };
 

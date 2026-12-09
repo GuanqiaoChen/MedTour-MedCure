@@ -1,14 +1,14 @@
 """Place an AI-generated team photo on the right of a wide grey canvas for the home hero.
 
 The left part stays plain grey so the search box never covers a face.
-Usage: python tools/demo/compose_hero.py [candidate-index]   (default 4)
+Usage: python tools/demo/compose_hero.py [candidate]   (default 4f: team-4 after fix_hero_faces.py)
 """
 import sys
 from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-k = sys.argv[1] if len(sys.argv) > 1 else "4"
+k = sys.argv[1] if len(sys.argv) > 1 else "4f"
 team = Image.open(ROOT / f"tools/demo/.cache/hero/team-{k}.jpg").convert("RGB")
 team = team.crop((6, 0, team.width, team.height))  # drop the darkest vignette columns
 W, H = 1920, 560

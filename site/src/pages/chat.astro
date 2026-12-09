@@ -1,0 +1,192 @@
+---
+// Coordinator chat opened by the WhatsApp button. A scripted preview of the conversation patients will have with
+// our online coordinators on WhatsApp: service details, prices, booking. Messages are not sent anywhere yet.
+import Site from '../layouts/Site.astro';
+import Icon from '../components/mx/Icon.astro';
+import { SITE } from '../config/site';
+import { SPECIALTIES, CITIES, DOCTORS, doctorsBySpec, clinicPrice, save, usd, procUrl } from '../data/cn';
+
+const from = (spec: string, slug: string) => {
+  const s = SPECIALTIES.find((x) => x.slug === spec);
+  const p = s?.procedures.find((x) => x.slug === slug);
+  if (!s || !p) return null;
+  const low = Math.min(...doctorsBySpec(s.slug).map((d) => clinicPrice(d, p)));
+  return { name: p.name, href: procUrl(s.slug, p.slug), price: usd(low), save: save(p) };
+};
+const li = (x: ReturnType<typeof from>) => (x ? `<li><a href="${x.href}">${x.name}</a>: from <b>${x.price}</b> (save ${x.save}%)</li>` : '');
+const popular = [from('dentistry', 'dental-implant'), from('health-checkups', 'executive-checkup'), from('orthopedist', 'knee-replacement'), from('ophthalmologist', 'cataract-surgery')];
+const checkups = SPECIALTIES.find((s) => s.slug === 'health-checkups')!.procedures.map((p) => from('health-checkups', p.slug));
+
+type Btn = { label: string; go?: string; href?: string };
+const menu: Btn[] = [
+  { label: 'Get a free quote', go: 'quote' },
+  { label: 'Prices and packages', go: 'prices' },
+  { label: 'Book a health checkup', go: 'checkup' },
+  { label: 'Find a doctor', go: 'doctor' },
+  { label: 'Travel, visa and interpreter', go: 'travel' },
+  { label: 'Place an order', go: 'order' },
+];
+const back: Btn = { label: 'Main menu', go: 'menu' };
+const flows: Record<string, { say: string[]; btns: Btn[]; mode?: string }> = {
+  menu: { say: ['How can I help you today?'], btns: menu },
+  more: { say: ['Anything else I can help with?'], btns: menu },
+  quote: {
+    say: ['Happy to help. For a free written quote, please send:',
+      '<ol><li>Your condition or the treatment you want</li><li>Any reports, scans or prescriptions (photos are fine)</li><li>Your preferred city and travel dates</li></ol>A specialist reviews your case within 72 hours.'],
+    btns: [{ label: 'Fill in the quote form', href: '/contact' }, { label: 'Place an order', go: 'order' }, back],
+  },
+  prices: {
+    say: ['Patients usually save 50 to 80% compared with US self-pay prices. Starting prices at our partner clinics:', `<ul>${popular.map(li).join('')}</ul>Every treatment page lists the price at each clinic.`],
+    btns: [{ label: 'Get a free quote', go: 'quote' }, { label: 'All specialties', href: '/specialties' }, back],
+  },
+  checkup: {
+    say: ['Checkups take one morning at a top hospital, and a doctor explains your results in English within 24 hours. Packages:', `<ul>${checkups.map(li).join('')}</ul>`],
+    btns: [{ label: 'Book a checkup', go: 'order' }, { label: 'Compare packages', href: '/specialties/health-checkups' }, back],
+  },
+  doctor: {
+    say: [`Tell me your condition or the treatment you need, for example <i>fracture</i>, <i>cataract</i> or <i>IVF</i>, and I will suggest specialists. We work with ${DOCTORS.length} verified doctors in ${CITIES.length} cities.`],
+    btns: [{ label: 'Browse specialties', href: '/specialties' }, back], mode: 'search',
+  },
+  travel: {
+    say: ['From landing to flying home, we take care of:', '<ul><li>Airport pickup and transfers</li><li>A hotel near your hospital</li><li>A medical interpreter at every appointment</li><li>An invitation letter from the hospital if your visa needs one</li></ul>'],
+    btns: [{ label: 'Travel questions (FAQ)', href: '/faq' }, { label: 'Get a free quote', go: 'quote' }, back],
+  },
+  order: {
+    say: ['Booking takes three steps:', '<ol><li>Choose your treatment or package and your dates.</li><li>We confirm the doctor, hospital and final price in writing.</li><li>Reserve your date with a deposit. You pay the rest at the hospital.</li></ol>Which treatment would you like to book?'],
+    btns: [{ label: 'A health checkup', go: 'checkup' }, { label: 'Get a quote first', go: 'quote' }, back], mode: 'order',
+  },
+};
+const cfg = { flows, email: SITE.email };
+---
+<Site title="Chat with a patient coordinator" description="Chat with a MedTour MedCure patient coordinator about treatments, prices, travel and booking.">
+  <div class="container page">
+    <div class="wa" id="wa" data-cfg={JSON.stringify(cfg)}>
+      <div class="wa-head">
+        <a class="wa-back" id="wa-back" href="/" aria-label="Back"><Icon name="back" /></a>
+        <span class="wa-av"><i class="mark" aria-hidden="true"></i></span>
+        <div class="wa-who"><b>{SITE.name}</b><small id="wa-status">Patient coordinator · online</small></div>
+        <Icon name="whatsapp" class="wa-brand" />
+      </div>
+      <div class="wa-body" id="wa-body" aria-live="polite">
+        <div class="wa-day"><span>Today</span></div>
+        <div class="wa-note">Design preview: this chat shows how our WhatsApp coordinators help you. Messages are not sent yet. Please email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> or call {SITE.phone}.</div>
+      </div>
+      <form class="wa-input" id="wa-form">
+        <input id="wa-text" autocomplete="off" placeholder="Type a message" aria-label="Message" />
+        <button type="submit" aria-label="Send"><Icon name="send" /></button>
+      </form>
+    </div>
+    <p class="small muted wa-alt">Prefer a form? <a href="/contact">Get a free quote</a> · {SITE.hotline}: {SITE.phone}</p>
+  </div>
+  <script>
+    type Btn = { label: string; go?: string; href?: string };
+    type Flow = { say: string[]; btns: Btn[]; mode?: string };
+    const root = document.getElementById('wa')!;
+    const cfg = JSON.parse(root.dataset.cfg!) as { flows: Record<string, Flow>; email: string };
+    const body = document.getElementById('wa-body')!;
+    const status = document.getElementById('wa-status')!;
+    const form = document.getElementById('wa-form') as HTMLFormElement;
+    const input = document.getElementById('wa-text') as HTMLInputElement;
+    const params = new URLSearchParams(location.search);
+    const fromPath = params.get('from') || '';
+    if (/^\/(?!\/)/.test(fromPath)) (document.getElementById('wa-back') as HTMLAnchorElement).href = fromPath;
+    let mode = '';
+    let busy = Promise.resolve();
+
+    const now = () => new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    const scroll = () => body.scrollTo({ top: body.scrollHeight, behavior: 'smooth' });
+    // Bot text comes from this page's own flows; anything the visitor typed is added with textContent.
+    function bubble(side: 'in' | 'out', fill: (el: HTMLElement) => void, btns?: Btn[]) {
+      const b = document.createElement('div');
+      b.className = `wa-msg ${side}`;
+      const t = document.createElement('div');
+      t.className = 'wa-txt';
+      fill(t);
+      const time = document.createElement('span');
+      time.className = 'wa-time';
+      time.textContent = now();
+      t.append(time);
+      b.append(t);
+      if (btns?.length) {
+        const row = document.createElement('div');
+        row.className = 'wa-btns';
+        for (const x of btns) {
+          const el = document.createElement(x.href ? 'a' : 'button') as HTMLAnchorElement & HTMLButtonElement;
+          el.textContent = x.label;
+          if (x.href) el.href = x.href;
+          else { el.type = 'button'; el.addEventListener('click', () => { you(x.label); run(x.go!); }); }
+          row.append(el);
+        }
+        b.append(row);
+      }
+      body.append(b);
+      scroll();
+    }
+    const you = (text: string) => bubble('out', (t) => { t.textContent = text; });
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    async function typing(ms = 650) {
+      status.textContent = 'typing…';
+      const d = document.createElement('div');
+      d.className = 'wa-msg in wa-typing';
+      d.innerHTML = '<div class="wa-txt"><i></i><i></i><i></i></div>';
+      body.append(d);
+      scroll();
+      await wait(ms);
+      d.remove();
+      status.textContent = 'Patient coordinator · online';
+    }
+    function queue(fn: () => Promise<void>) { busy = busy.then(fn); }
+    function run(key: string) {
+      const f = cfg.flows[key];
+      mode = f.mode || '';
+      queue(async () => {
+        for (let i = 0; i < f.say.length; i++) {
+          await typing();
+          bubble('in', (t) => { t.innerHTML = f.say[i]; }, i === f.say.length - 1 ? f.btns : undefined);
+        }
+      });
+    }
+    function linkBtn(q: string): Btn { return { label: `See doctors and treatments for “${q}”`, href: `/search?q=${encodeURIComponent(q)}` }; }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+      you(q);
+      const k = q.toLowerCase();
+      const topic = /\b(price|cost|how much|cheap|expensive)/.test(k) ? 'prices' : /check ?-?up|screening|physical/.test(k) ? 'checkup'
+        : /visa|hotel|flight|airport|interpreter|travel/.test(k) ? 'travel' : /\b(book|order|pay|reserve|deposit)/.test(k) ? 'order'
+        : /quote/.test(k) ? 'quote' : '';
+      if (mode === 'search' || (!topic && mode !== 'order')) {
+        queue(async () => {
+          await typing();
+          bubble('in', (t) => { t.textContent = mode === 'search' ? 'Here are the specialists and treatments that match:' : 'Thank you. A coordinator will reply here in a few minutes; we are available 24/7. Meanwhile, these pages may help:'; },
+            [linkBtn(q), { label: 'Main menu', go: 'menu' }]);
+          mode = '';
+        });
+      } else if (topic) run(topic);
+      else {
+        queue(async () => {
+          await typing();
+          bubble('in', (t) => { t.textContent = `Thank you. A coordinator will confirm the doctor, dates and price for “${q}” here. In this preview nothing is sent, so please email ${cfg.email} to book.`; },
+            [{ label: 'Fill in the quote form', href: `/contact?procedure=${encodeURIComponent(q)}` }, { label: 'Main menu', go: 'menu' }]);
+          mode = '';
+        });
+      }
+    });
+
+    // Greeting: welcome, the page the visitor came from, then the main menu.
+    queue(async () => {
+      await wait(250);
+      await typing(500);
+      bubble('in', (t) => { t.textContent = `Hi! 👋 You are chatting with a patient coordinator at MedTour MedCure.`; });
+      const seen = params.get('t');
+      if (seen) {
+        await typing(550);
+        bubble('in', (t) => { t.append('I see you were looking at '); const b = document.createElement('b'); b.textContent = seen; t.append(b, '. I can send you prices, doctors and the next available dates.'); });
+      }
+    });
+    run('menu');
+  </script>
+</Site>
