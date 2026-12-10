@@ -105,6 +105,8 @@ export const programPrices = PROGRAMS.flatMap((p) => p.prices.map(([, v]) => v))
 export const CHECKUP_MIN = Math.min(...PROGRAMS.filter((p) => p.group === 'program').flatMap((p) => p.prices.map(([, v]) => v)));
 export const CHECKUP_MAX = Math.max(...PROGRAMS.filter((p) => p.group === 'program').flatMap((p) => p.prices.map(([, v]) => v)));
 export const VALID_UNTIL = '31 December 2027';
+// A picture of the full program sheet for visitors to save; re-export it whenever PROGRAMS or TESTS change (tools/demo/checkups/README.md).
+export const PROGRAMS_DOWNLOAD = { href: '/downloads/health-screening-programs-2027.png', file: 'Medical-Tourism-China-Health-Screening-Programs-2027.png' };
 
 // Booking links, grouped as on the comparison page: each opens a quote request for that package.
 export const PACKAGES: [string, [string, number][]][] = [

@@ -7,7 +7,7 @@ import ScreeningTable from './ScreeningTable.astro';
 import { SITE } from '../../config/site';
 import { specBySlug, cityBySlug, clinicUrl, procUrl, type Doctor } from '../../data/cn';
 import { PARTNERS, partnerUrl } from '../../data/cn/partners';
-import { PACKAGES, ADDONS, VALID_UNTIL } from '../../data/cn/checkups';
+import { PACKAGES, ADDONS, VALID_UNTIL, PROGRAMS_DOWNLOAD } from '../../data/cn/checkups';
 interface Props { docs: Doctor[] }
 const { docs } = Astro.props;
 const hc = specBySlug('health-checkups');
@@ -27,7 +27,18 @@ const chat = SITE.whatsapp ? `https://wa.me/${SITE.whatsapp}` : `/chat?${new URL
 
   <h2 class="hcx-h" id="programs-2027">Health Screening Programs [Year 2027]</h2>
   <ScreeningTable />
-  <p class="hcx-enlarge"><button type="button" id="hsp-full">Click to enlarge table</button></p>
+  <p class="hcx-enlarge">
+    <button type="button" id="hsp-full"><Icon name="expand" />Click to enlarge table</button>
+    <a href={PROGRAMS_DOWNLOAD.href} download={PROGRAMS_DOWNLOAD.file}><Icon name="download" />Download</a>
+  </p>
+  <div class="hsp-view" id="hsp-view" role="dialog" aria-modal="true" aria-label="Health Screening Programs 2027" hidden>
+    <div class="hsp-view-bar">
+      <span>Health Screening Programs [Year 2027]</span>
+      <a href={PROGRAMS_DOWNLOAD.href} download={PROGRAMS_DOWNLOAD.file} aria-label="Download" title="Download"><Icon name="download" /></a>
+      <button type="button" id="hsp-close" aria-label="Close" title="Close"><Icon name="close" /></button>
+    </div>
+    <div class="hsp-view-in"></div>
+  </div>
 
   <h3 class="hcx-sub">Terms and conditions:</h3>
   <ol class="hcx-list">
@@ -119,10 +130,48 @@ const chat = SITE.whatsapp ? `https://wa.me/${SITE.whatsapp}` : `/chat?${new URL
   <p class="disclaimer">The information on this page is general and does not replace advice from a doctor. Prices are indicative and may change. Doctors, clinics and reviews in this preview are fictional examples.</p>
 </div>
 <script>
-  const btn = document.getElementById('hsp-full');
+  // The program sheet is drawn on a 1280px canvas and scaled like a picture: to the column width on the page,
+  // and to the screen in the enlarged view (full screen where the browser allows it).
+  const W = 1280;
+  const fit = document.getElementById('hsp-fit');
   const poster = document.getElementById('hsp-poster');
-  if (btn && poster) {
-    if (!document.fullscreenEnabled) btn.hidden = true;
-    btn.addEventListener('click', () => poster.requestFullscreen?.().catch(() => {}));
+  const view = document.getElementById('hsp-view');
+  const openBtn = document.getElementById('hsp-full');
+  const closeBtn = document.getElementById('hsp-close');
+  if (fit && poster && view && openBtn && closeBtn) {
+    const pane = view.querySelector<HTMLElement>('.hsp-view-in')!;
+    let open = false;
+    const size = () => {
+      const z = open ? Math.min(1.25, Math.max(0.75, (pane.clientWidth - 36) / W)) : fit.clientWidth / W;
+      poster.style.zoom = String(z);
+    };
+    const show = () => {
+      if (open) return;
+      open = true;
+      pane.appendChild(poster);
+      view.hidden = false;
+      document.documentElement.classList.add('hsp-lock');
+      view.requestFullscreen?.().catch(() => {});
+      size();
+      closeBtn.focus();
+    };
+    const hide = () => {
+      if (!open) return;
+      open = false;
+      fit.appendChild(poster);
+      view.hidden = true;
+      document.documentElement.classList.remove('hsp-lock');
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      size();
+      openBtn.focus();
+    };
+    openBtn.addEventListener('click', show);
+    poster.addEventListener('click', () => { if (!open) show(); });
+    closeBtn.addEventListener('click', hide);
+    view.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) hide(); });
+    new ResizeObserver(size).observe(fit);
+    addEventListener('resize', size);
+    size();
   }
 </script>

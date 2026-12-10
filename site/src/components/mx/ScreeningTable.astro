@@ -1,16 +1,20 @@
 ---
 // "Health Screening Programs 2027": the full program comparison, laid out like a printed price sheet
 // (title banner, test-by-test dots, special price rows, validity band). Data: src/data/cn/checkups.ts.
-import { PROGRAMS, TESTS, VALID_UNTIL } from '../../data/cn/checkups';
+import Icon from './Icon.astro';
+import { PROGRAMS, TESTS, VALID_UNTIL, PROGRAMS_DOWNLOAD } from '../../data/cn/checkups';
 import { SITE } from '../../config/site';
 const programs = PROGRAMS.filter((p) => p.group === 'program');
 const panels = PROGRAMS.filter((p) => p.group === 'panel');
 const n = (v: number) => v.toLocaleString('en-US');
+const soft = (t: string) => t.replace('Comprehensive', 'Compre\u00adhensive').replace('Micronutrients', 'Micro\u00adnutrients'); // lets the narrow columns break long words with a hyphen
 ---
+<div class="hsp-fit" id="hsp-fit">
+<a class="hsp-dl" href={PROGRAMS_DOWNLOAD.href} download={PROGRAMS_DOWNLOAD.file} aria-label="Download the Health Screening Programs 2027 table" title="Download"><Icon name="download" /></a>
 <div class="hsp" id="hsp-poster">
   <div class="hsp-banner">
     <div class="hsp-w1"><b>Health</b><span>Programs</span></div>
-    <div class="hsp-arch"><img src="/demo/hero/doc-p3.jpg" alt="" loading="lazy" /></div>
+    <div class="hsp-arch"><img src="/demo/checkups/screening-scene.webp" alt="" width="1600" height="900" /></div>
     <div class="hsp-w2"><b>Screening</b><span>2027</span></div>
     <div class="hsp-brand"><i class="mark" aria-hidden="true"></i><span>Medical Tourism<small>China</small></span></div>
   </div>
@@ -21,8 +25,8 @@ const n = (v: number) => v.toLocaleString('en-US');
         <thead>
           <tr>
             <th class="hsp-k" scope="col">Examination/Test</th>
-            {programs.map((p) => <th scope="col" class="pc">{p.short.includes('|') ? <span class="two">{p.short.split('|').map((x) => <span>{x}</span>)}</span> : p.short}</th>)}
-            {panels.map((p) => <th scope="col" class="pn">{p.short}</th>)}
+            {programs.map((p) => <th scope="col" class="pc">{p.short.includes('|') ? <span class="two">{p.short.split('|').map((x) => <span>{x}</span>)}</span> : soft(p.short)}</th>)}
+            {panels.map((p) => <th scope="col" class="pn">{soft(p.short)}</th>)}
           </tr>
           <tr class="hsp-time">
             <th class="hsp-k" scope="row">Approximate time to complete program</th>
@@ -60,4 +64,5 @@ const n = (v: number) => v.toLocaleString('en-US');
     </div>
   </div>
   <div class="hsp-band"><span>* Prices are valid until {VALID_UNTIL}</span><span>Tel: {SITE.phone} · {SITE.email}</span></div>
+</div>
 </div>

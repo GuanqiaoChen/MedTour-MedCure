@@ -89,15 +89,9 @@ const chatHref = SITE.whatsapp
         <small>Your treatment plan and price within 24 hours.</small>
       </a>
     </div>
-    <div class="hg-ctrl">
-      <button type="button" class="hg-arrow prev" aria-label="Previous slide"><Icon name="left" /></button>
-      <div class="hg-dots" role="tablist">
-        {SLIDES.map((s, i) => <button type="button" role="tab" class:list={['hg-dot', { on: i === 0 }]} data-i={i} aria-label={`Slide ${i + 1}: ${s.title}`} aria-selected={i === 0 ? 'true' : 'false'}><i></i></button>)}
-      </div>
-      <button type="button" class="hg-arrow next" aria-label="Next slide"><Icon name="right" /></button>
-      <button type="button" class="hg-pause" aria-label="Pause slideshow" aria-pressed="false"><span></span></button>
-    </div>
   </div>
+  <button type="button" class="hg-arrow prev" aria-label="Previous slide"><Icon name="left" /></button>
+  <button type="button" class="hg-arrow next" aria-label="Next slide"><Icon name="right" /></button>
 </section>
 
 <script>
@@ -105,12 +99,10 @@ const chatHref = SITE.whatsapp
   if (root) {
     const slides = [...root.querySelectorAll<HTMLElement>('.hg-slide')];
     const texts = [...root.querySelectorAll<HTMLElement>('.hg-text')];
-    const dots = [...root.querySelectorAll<HTMLButtonElement>('.hg-dot')];
-    const pauseBtn = root.querySelector<HTMLButtonElement>('.hg-pause')!;
     const video = root.querySelector<HTMLVideoElement>('video');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const DWELL = [12000, 7000, 7000, 7000];
-    let cur = 0, timer = 0, paused = reduce, hover = false;
+    let cur = 0, timer = 0, hold = false;
 
     if (video) {
       // Load the small file on phones; nothing is fetched until the page has painted.
@@ -118,40 +110,29 @@ const chatHref = SITE.whatsapp
       const start = () => { video.src = pick(); if (!reduce) video.play().catch(() => {}); };
       if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
     }
+    // Slides advance on their own unless the visitor prefers reduced motion, points at the pictures or is using the controls.
     const schedule = () => {
       clearTimeout(timer);
-      root.style.setProperty('--dwell', `${DWELL[cur]}ms`);
-      dots.forEach((d) => d.classList.remove('on'));
-      void dots[cur].offsetWidth; // restart the progress bar with the timer
-      dots[cur].classList.add('on');
-      root.classList.toggle('paused', paused || hover);
-      if (!paused && !hover) timer = window.setTimeout(() => go(cur + 1), DWELL[cur]);
+      if (!reduce && !hold) timer = window.setTimeout(() => go(cur + 1), DWELL[cur]);
     };
     const go = (n: number) => {
       cur = (n + slides.length) % slides.length;
       slides.forEach((s, i) => { s.classList.toggle('on', i === cur); if (i === cur) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true'); });
       texts.forEach((t, i) => t.classList.toggle('on', i === cur));
-      dots.forEach((d, i) => d.setAttribute('aria-selected', String(i === cur)));
       if (video) { if (cur === 0 && !reduce) video.play().catch(() => {}); else video.pause(); }
       slides[cur].querySelectorAll('img[loading="lazy"]').forEach((img) => img.setAttribute('loading', 'eager'));
       schedule();
     };
-    root.querySelector('.prev')!.addEventListener('click', () => go(cur - 1));
-    root.querySelector('.next')!.addEventListener('click', () => go(cur + 1));
-    dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
-    pauseBtn.addEventListener('click', () => {
-      paused = !paused;
-      pauseBtn.setAttribute('aria-pressed', String(paused));
-      pauseBtn.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
-      if (video && cur === 0) { if (paused) video.pause(); else video.play().catch(() => {}); }
-      schedule();
-    });
-    const stage = root.querySelector('.hg-stage')!;
-    stage.addEventListener('mouseenter', () => { hover = true; schedule(); });
-    stage.addEventListener('mouseleave', () => { hover = false; schedule(); });
+    root.querySelector('.hg-arrow.prev')!.addEventListener('click', () => go(cur - 1));
+    root.querySelector('.hg-arrow.next')!.addEventListener('click', () => go(cur + 1));
+    const holdOn = () => { hold = true; schedule(); };
+    const holdOff = () => { hold = false; schedule(); };
+    root.querySelector('.hg-stage')!.addEventListener('mouseenter', holdOn);
+    root.querySelector('.hg-stage')!.addEventListener('mouseleave', holdOff);
+    root.addEventListener('focusin', (e) => { if ((e.target as Element).matches(':focus-visible')) holdOn(); }); // keyboard users, not mouse clicks
+    root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget as Node)) holdOff(); });
     // Preload the next slides' photos once the first one is showing.
     setTimeout(() => root.querySelectorAll('img[loading="lazy"]').forEach((img) => img.setAttribute('loading', 'eager')), 2500);
-    if (reduce) pauseBtn.setAttribute('aria-pressed', 'true');
     schedule();
   }
 </script>
