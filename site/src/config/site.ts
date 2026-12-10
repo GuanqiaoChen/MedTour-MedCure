@@ -11,6 +11,14 @@ export const SITE = {
   whatsapp: '',
   // Where the patient video covers link to until each video has its own URL (a channel or playlist).
   youtube: 'https://www.youtube.com/',
+  // Social profiles linked at the bottom of the home page. Placeholders until the brand accounts exist.
+  social: {
+    facebook: 'https://www.facebook.com/',
+    tiktok: 'https://www.tiktok.com/',
+    youtube: 'https://www.youtube.com/',
+    instagram: 'https://www.instagram.com/',
+    x: 'https://x.com/',
+  },
   year: 2026,
 };
 

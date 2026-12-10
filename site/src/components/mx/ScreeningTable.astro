@@ -1,0 +1,63 @@
+---
+// "Health Screening Programs 2027": the full program comparison, laid out like a printed price sheet
+// (title banner, test-by-test dots, special price rows, validity band). Data: src/data/cn/checkups.ts.
+import { PROGRAMS, TESTS, VALID_UNTIL } from '../../data/cn/checkups';
+import { SITE } from '../../config/site';
+const programs = PROGRAMS.filter((p) => p.group === 'program');
+const panels = PROGRAMS.filter((p) => p.group === 'panel');
+const n = (v: number) => v.toLocaleString('en-US');
+---
+<div class="hsp" id="hsp-poster">
+  <div class="hsp-banner">
+    <div class="hsp-w1"><b>Health</b><span>Programs</span></div>
+    <div class="hsp-arch"><img src="/demo/hero/doc-p3.jpg" alt="" loading="lazy" /></div>
+    <div class="hsp-w2"><b>Screening</b><span>2027</span></div>
+    <div class="hsp-brand"><i class="mark" aria-hidden="true"></i><span>Medical Tourism<small>China</small></span></div>
+  </div>
+  <div class="hsp-frame">
+    <div class="hsp-scroll">
+      <table class="hsp-t">
+        <caption class="sr">Health Screening Programs 2027: tests included in each program and prices in USD</caption>
+        <thead>
+          <tr>
+            <th class="hsp-k" scope="col">Examination/Test</th>
+            {programs.map((p) => <th scope="col" class="pc">{p.short.includes('|') ? <span class="two">{p.short.split('|').map((x) => <span>{x}</span>)}</span> : p.short}</th>)}
+            {panels.map((p) => <th scope="col" class="pn">{p.short}</th>)}
+          </tr>
+          <tr class="hsp-time">
+            <th class="hsp-k" scope="row">Approximate time to complete program</th>
+            {programs.map((p) => <td><b>{p.hours}</b><small>hours</small></td>)}
+            <td class="pn-blank" colspan={panels.length}></td>
+          </tr>
+        </thead>
+        <tbody>
+          {TESTS.map((t) => (
+            <tr class={`l${t.level}`}>
+              <th scope="row">{t.label}{t.tag && <em> ** {t.tag}</em>}</th>
+              {PROGRAMS.map((p, c) => {
+                const v = t.cells?.[c] ?? '.';
+                return <td class={p.group === 'panel' ? 'pn' : undefined}>{v !== '.' && <><i class:list={['d', { g: v === 'g' }]} aria-label="Included"></i>{t.notes?.[c] && <small>({t.notes[c]})</small>}</>}</td>;
+              })}
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr class="hsp-p1">
+            <th scope="row">SPECIAL PRICE<br /><span>(inclusive of doctor’s fee)</span></th>
+            {programs.map((p) => <td>{p.prices[0][0] && <span>{p.prices[0][0]}</span>}<b>{n(p.prices[0][1])}</b></td>)}
+            {panels.map((p) => <td class="pn"><b>{n(p.prices[0][1])}</b></td>)}
+          </tr>
+          <tr class="hsp-p2">
+            <th scope="row" rowspan="2" class="hsp-fine">*Prices are per person in US dollars<br />*All prices are subject to change without prior notice<br />*The invoice can be sent directly to your insurer or employer for payment<br />***This package cannot be combined with any other offers or discounts</th>
+            {programs.map((p) => <td>{p.prices[1] && <><span>{p.prices[1][0]}</span><b>{n(p.prices[1][1])}</b></>}</td>)}
+            <td class="pn-empty" colspan={panels.length} rowspan="2"></td>
+          </tr>
+          <tr class="hsp-p3">
+            {programs.map((p) => <td>{p.prices[2] && <><span>{p.prices[2][0]}</span><b>{n(p.prices[2][1])}</b></>}</td>)}
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+  <div class="hsp-band"><span>* Prices are valid until {VALID_UNTIL}</span><span>Tel: {SITE.phone} · {SITE.email}</span></div>
+</div>

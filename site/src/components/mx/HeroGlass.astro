@@ -1,0 +1,157 @@
+---
+// Home hero: four slides seen through one "wiped glass" shape (two slanted panes, a round pane and a corner shard).
+// Slides with one medium (the film, the escort photo) show it through the whole shape, where the upper pane and the
+// corner shard join into one piece; the hospital and doctor slides put a different photo in each pane. The two calls to action stay put while the slides change.
+import Icon from './Icon.astro';
+import { SITE } from '../../config/site';
+
+type Pane = { src: string; pos: string; alt: string };
+type Slide = { eyebrow: string; title: string; text: string } & (
+  | { kind: 'video'; src: string; sm: string; poster: string }
+  | { kind: 'image'; src: string; pos: string; alt: string }
+  | { kind: 'panes'; panes: [Pane, Pane, Pane, Pane] } // upper pane, lower pane, corner shard, round pane
+);
+
+const D = '/demo/hero/';
+const SLIDES: Slide[] = [
+  { kind: 'video', src: `${D}glass-film.mp4`, sm: `${D}glass-film-sm.mp4`, poster: `${D}glass-film.jpg`,
+    eyebrow: 'Medical tourism in China', title: 'World-class care, up to 80% less',
+    text: 'Top Grade 3A hospitals, senior specialists and a personal coordinator from the day you land.' },
+  { kind: 'panes', eyebrow: 'Hospitals', title: 'China’s leading hospitals',
+    text: 'Grade 3A hospitals with international wards, the latest imaging and English-speaking staff.',
+    panes: [
+      { src: `${D}hosp-building.jpg`, pos: '50% 38%', alt: 'A Grade 3A hospital building in traditional Chinese style' },
+      { src: `${D}hosp-lounge.jpg`, pos: '30% 70%', alt: 'International patient lounge' },
+      { src: `${D}hosp-mri.jpg`, pos: '42% 62%', alt: 'MRI suite' },
+      { src: `${D}hosp-ct.jpg`, pos: '50% 60%', alt: 'CT scanner' },
+    ] },
+  { kind: 'image', src: `${D}escort.jpg`, pos: '20% 30%', alt: 'A patient coordinator walking a patient through a hospital corridor',
+    eyebrow: 'Escort & interpreter', title: 'By your side, every step',
+    text: 'A personal escort and medical interpreter at every appointment, from airport pickup to your flight home.' },
+  { kind: 'panes', eyebrow: 'Partner doctors', title: 'Senior specialists you can trust',
+    text: 'Chief physicians from the top hospitals in Beijing and Shanghai, verified by our medical team.',
+    panes: [
+      { src: `${D}doc-p0.jpg`, pos: '50% 50%', alt: 'Partner doctor' },
+      { src: `${D}doc-p1.jpg`, pos: '50% 50%', alt: 'Partner doctor' },
+      { src: `${D}doc-p2.jpg`, pos: '50% 50%', alt: 'Partner doctor' },
+      { src: `${D}doc-p3.jpg`, pos: '50% 50%', alt: 'Chief physician' },
+    ] },
+];
+
+const chatHref = SITE.whatsapp
+  ? `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(`Hello ${SITE.name}, I would like to talk to a patient coordinator.`)}`
+  : `/chat?${new URLSearchParams({ from: '/' })}`;
+---
+<section class="hg" aria-roledescription="carousel" aria-label="Medical tourism in China">
+  <svg class="hg-defs" width="0" height="0" aria-hidden="true">
+    <defs>
+      <clipPath id="hg-glass" clipPathUnits="objectBoundingBox">
+        <polygon points=".2867,.03 1,.12 1,1 .7067,1 .6733,.532 .2667,.47" />
+        <polygon points=".02,.56 .66,.69 .6333,1 0,.9" />
+        <ellipse cx=".4667" cy=".56" rx=".19" ry=".285" />
+      </clipPath>
+    </defs>
+  </svg>
+  <div class="hg-stage">
+    {SLIDES.map((s, i) => (
+      <div class:list={['hg-slide', { on: i === 0 }]} data-i={i} aria-hidden={i === 0 ? undefined : 'true'}>
+        <div class="hg-glass">
+          {s.kind === 'video' && (
+            <video class="hg-whole" muted loop playsinline preload="metadata" poster={s.poster} data-src={s.src} data-sm={s.sm} aria-label="Hospitals, doctors and cities of China"></video>
+          )}
+          {s.kind === 'image' && <img class="hg-whole" src={s.src} alt={s.alt} style={`object-position:${s.pos}`} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />}
+          {s.kind === 'panes' && s.panes.map((p, k) => (
+            <div class={`hg-pane p${k}`}><img src={p.src} alt={p.alt} style={`object-position:${p.pos}`} loading="lazy" decoding="async" /></div>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+  <div class="container hg-copy">
+    <div class="hg-texts" aria-live="polite">
+      {SLIDES.map((s, i) => (
+        <div class:list={['hg-text', { on: i === 0 }]} data-i={i}>
+          <p class="hg-eyebrow">{s.eyebrow}</p>
+          <h2>{s.title}</h2>
+          <p class="hg-lead">{s.text}</p>
+        </div>
+      ))}
+    </div>
+    <div class="hg-cta">
+      <a class="hg-btn contact" href={chatHref} target={SITE.whatsapp ? '_blank' : undefined} rel={SITE.whatsapp ? 'noopener' : undefined}>
+        <span class="ring"><Icon name="whatsapp" /></span>
+        <b>Talk to a Coordinator</b>
+        <small>WhatsApp, phone or email. We reply within minutes.</small>
+      </a>
+      <a class="hg-btn quote" href="/contact">
+        <span class="ring"><Icon name="clipboard" /></span>
+        <b>Get a Free Quote</b>
+        <small>Your treatment plan and price within 24 hours.</small>
+      </a>
+    </div>
+    <div class="hg-ctrl">
+      <button type="button" class="hg-arrow prev" aria-label="Previous slide"><Icon name="left" /></button>
+      <div class="hg-dots" role="tablist">
+        {SLIDES.map((s, i) => <button type="button" role="tab" class:list={['hg-dot', { on: i === 0 }]} data-i={i} aria-label={`Slide ${i + 1}: ${s.title}`} aria-selected={i === 0 ? 'true' : 'false'}><i></i></button>)}
+      </div>
+      <button type="button" class="hg-arrow next" aria-label="Next slide"><Icon name="right" /></button>
+      <button type="button" class="hg-pause" aria-label="Pause slideshow" aria-pressed="false"><span></span></button>
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('.hg');
+  if (root) {
+    const slides = [...root.querySelectorAll<HTMLElement>('.hg-slide')];
+    const texts = [...root.querySelectorAll<HTMLElement>('.hg-text')];
+    const dots = [...root.querySelectorAll<HTMLButtonElement>('.hg-dot')];
+    const pauseBtn = root.querySelector<HTMLButtonElement>('.hg-pause')!;
+    const video = root.querySelector<HTMLVideoElement>('video');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const DWELL = [12000, 7000, 7000, 7000];
+    let cur = 0, timer = 0, paused = reduce, hover = false;
+
+    if (video) {
+      // Load the small file on phones; nothing is fetched until the page has painted.
+      const pick = () => (matchMedia('(max-width: 767px)').matches ? video.dataset.sm : video.dataset.src) || '';
+      const start = () => { video.src = pick(); if (!reduce) video.play().catch(() => {}); };
+      if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
+    }
+    const schedule = () => {
+      clearTimeout(timer);
+      root.style.setProperty('--dwell', `${DWELL[cur]}ms`);
+      dots.forEach((d) => d.classList.remove('on'));
+      void dots[cur].offsetWidth; // restart the progress bar with the timer
+      dots[cur].classList.add('on');
+      root.classList.toggle('paused', paused || hover);
+      if (!paused && !hover) timer = window.setTimeout(() => go(cur + 1), DWELL[cur]);
+    };
+    const go = (n: number) => {
+      cur = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => { s.classList.toggle('on', i === cur); if (i === cur) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true'); });
+      texts.forEach((t, i) => t.classList.toggle('on', i === cur));
+      dots.forEach((d, i) => d.setAttribute('aria-selected', String(i === cur)));
+      if (video) { if (cur === 0 && !reduce) video.play().catch(() => {}); else video.pause(); }
+      slides[cur].querySelectorAll('img[loading="lazy"]').forEach((img) => img.setAttribute('loading', 'eager'));
+      schedule();
+    };
+    root.querySelector('.prev')!.addEventListener('click', () => go(cur - 1));
+    root.querySelector('.next')!.addEventListener('click', () => go(cur + 1));
+    dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+    pauseBtn.addEventListener('click', () => {
+      paused = !paused;
+      pauseBtn.setAttribute('aria-pressed', String(paused));
+      pauseBtn.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
+      if (video && cur === 0) { if (paused) video.pause(); else video.play().catch(() => {}); }
+      schedule();
+    });
+    const stage = root.querySelector('.hg-stage')!;
+    stage.addEventListener('mouseenter', () => { hover = true; schedule(); });
+    stage.addEventListener('mouseleave', () => { hover = false; schedule(); });
+    // Preload the next slides' photos once the first one is showing.
+    setTimeout(() => root.querySelectorAll('img[loading="lazy"]').forEach((img) => img.setAttribute('loading', 'eager')), 2500);
+    if (reduce) pauseBtn.setAttribute('aria-pressed', 'true');
+    schedule();
+  }
+</script>

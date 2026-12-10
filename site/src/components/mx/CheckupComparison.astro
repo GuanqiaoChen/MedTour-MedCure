@@ -1,0 +1,128 @@
+---
+// Health Checkups page body: the package comparison (2027 programs, terms, packages, add-ons, instructions),
+// followed by the checkup physicians. Used by /specialties/health-checkups instead of the generic specialty layout.
+import Icon from './Icon.astro';
+import Stars from './Stars.astro';
+import ScreeningTable from './ScreeningTable.astro';
+import { SITE } from '../../config/site';
+import { specBySlug, cityBySlug, clinicUrl, procUrl, type Doctor } from '../../data/cn';
+import { PARTNERS, partnerUrl } from '../../data/cn/partners';
+import { PACKAGES, ADDONS, VALID_UNTIL } from '../../data/cn/checkups';
+interface Props { docs: Doctor[] }
+const { docs } = Astro.props;
+const hc = specBySlug('health-checkups');
+const book = (name: string) => `/contact?topic=${encodeURIComponent(name)}`;
+const usd = (v: number) => `USD ${v.toLocaleString('en-US')}`;
+const addons = ADDONS.map((a) => {
+  const p = a.proc ? hc.procedures.find((x) => x.slug === a.proc) : undefined;
+  return { ...a, price: p ? p.cn : a.price, href: p ? procUrl(hc.slug, p.slug) : book(`Add-on: ${a.name.replace(/\*+$/, '')}`) };
+});
+const centers = PARTNERS.filter((p) => p.checkup);
+const chat = SITE.whatsapp ? `https://wa.me/${SITE.whatsapp}` : `/chat?${new URLSearchParams({ from: '/specialties/health-checkups' })}`;
+---
+<div class="hcx">
+  <h1 class="p-title">Health Checkup Package Comparison</h1>
+  <p class="hcx-lead">Please see below for our health checkup packages at China’s leading Grade 3A hospitals.<br />Please find our <a href={book('Health checkup booking')}>Make an Appointment page</a> to book your health screening program today.</p>
+  <figure class="hcx-hero"><img src="/demo/hero/hosp-building.jpg" alt="A Grade 3A partner hospital in China" /></figure>
+
+  <h2 class="hcx-h" id="programs-2027">Health Screening Programs [Year 2027]</h2>
+  <ScreeningTable />
+  <p class="hcx-enlarge"><button type="button" id="hsp-full">Click to enlarge table</button></p>
+
+  <h3 class="hcx-sub">Terms and conditions:</h3>
+  <ol class="hcx-list">
+    <li>Prices include the doctor’s fee, the results consultation and your report in English.</li>
+    <li>Prices are per person, in US dollars.</li>
+    <li>All prices are subject to change without prior notice.</li>
+    <li>Package prices apply to bills settled through {SITE.name}. No other discount can be applied to package prices.</li>
+    <li>Hotel, transfers and sightseeing are not included. If you would like us to plan your stay, see <a href="/health-checkups-tourism">Health Checkups + Tourism</a>.</li>
+    <li>Prices are valid until {VALID_UNTIL}.</li>
+    <li>The package can be used within 365 days from the date of purchase.</li>
+  </ol>
+
+  <div class="hcx-box">
+    <p class="hcx-book">Please find our make an <a href={book('Health checkup booking')}>appointment page</a><br />to book your health screening program today.</p>
+    <div class="hcx-groups">{PACKAGES.map(([g, items]) => (
+      <div>
+        <h4>{g}</h4>
+        <ul>{items.map(([name, v]) => <li><a href={book(name)}>{name}</a> <span>{usd(v)}</span></li>)}</ul>
+      </div>
+    ))}</div>
+  </div>
+
+  <div class="hcx-addon">
+    <h2>Check Up ADD-Ons</h2>
+    <div class="hcx-addon-in">
+      <p class="hcx-book">Please find our make an <a href={book('Health checkup booking')}>appointment page</a><br />to book your health screening program today.</p>
+      <ul>{addons.map((a) => <li><a href={a.href}>{a.name}</a> <span>{a.proc ? `from ${usd(a.price)}` : usd(a.price)}</span></li>)}</ul>
+    </div>
+  </div>
+  <div class="hcx-notes">
+    <p>*Add-ons are available only with a health screening program. To receive the package rate, add-ons must be booked for the same visit as the checkup program.</p>
+    <p>*HPV testing is offered from the age of 30. Eligibility is confirmed with our nurse and physician on the day. <b>(Female only)</b></p>
+    <p>*For safety reasons, patients weighing over 150 kg cannot have the standard exercise stress test or abdominal ultrasound. An alternative program is available on request.</p>
+    <p>**Consultations or treatment for aesthetic or other skin concerns are charged separately.</p>
+    <p>*** Low-dose CT lung cancer screening is offered to people aged 50 to 80 with a smoking history of at least 20 pack-years who smoke now or quit within the past 15 years. The physician confirms eligibility on the day. If you are not eligible, we can arrange a consultation with a pulmonologist instead.</p>
+  </div>
+
+  <h3 class="hcx-sub">Health Screening Instructions and Information</h3>
+  <ol class="hcx-list">
+    <li>Checkups take place at the international health checkup centers of our partner hospitals in Beijing and Shanghai. Your coordinator meets you at your hotel and stays with you throughout.</li>
+    <li>Please bring your original passport. Hospitals in China register every patient with an original ID; plan to arrive 30 minutes before your appointment so your coordinator can complete registration.</li>
+    <li>Please do not eat or drink anything except plain water for at least 10 - 12 hours before your checkup. If your program includes body composition analysis (Vitality Program), do not drink water in the 4 hours before it.</li>
+    <li>Please avoid alcohol for at least 24 hours before your checkup.</li>
+    <li>For female patients, please schedule your checkup at least 7 days before or after your period.</li>
+    <li>Urine and stool samples are collected on the day. If you prefer to collect the stool sample at your hotel, your coordinator will give you a kit and instructions.</li>
+    <li>The abdominal and pelvic ultrasound needs a full bladder. You will be given water to drink after the blood draw.</li>
+    <li>If your program includes an exercise stress test (EST), please bring sports shoes, and tell the nurse in advance about any heart condition, chest pain, breathing difficulty or medication you take.</li>
+    <li>Senior programs include pupil dilation for the advanced eye exam, which blurs vision and causes light sensitivity for about 4 - 6 hours. Please bring sunglasses; your driver takes you back to the hotel.</li>
+    <li>Pre-payment is required for all checkup programs.</li>
+    <li>For more information or to book your health screening program, please contact us at <a href={`tel:${SITE.phone.replace(/\s/g, '')}`}>{SITE.phone}</a> or <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</li>
+  </ol>
+
+  <div class="hcx-center">
+    <h3 class="hcx-sub">International Health Checkup Centers</h3>
+    <p>{centers.map((c, i) => <>{i > 0 && ' · '}<a href={partnerUrl(c)}>{c.name}</a>, {c.cityName}</>)}<br />Monday - Saturday, 7:30 - 12:00 (Beijing time) for fasting tests; results consultations in the afternoon<br />Tel: {SITE.phone}</p>
+  </div>
+
+  <div class="hcx-banners">
+    <a class="hcx-ban b1" href={chat}>
+      <span class="hcx-ban-img"><img src="/demo/hero/doc-p2.jpg" alt="" loading="lazy" /></span>
+      <span class="hcx-ban-txt"><small>Introducing</small><b>Personal Program Match</b><em>A coordinator and a checkup physician help you choose the most appropriate program for your age and health history</em></span>
+      <span class="hcx-ban-go">Ask us <Icon name="right" /></span>
+    </a>
+    <a class="hcx-ban b2" href="/health-checkups-tourism">
+      <span class="hcx-ban-img"><img src="/media/img/beijing-forbidden-city.jpg" alt="" loading="lazy" /></span>
+      <span class="hcx-ban-txt"><b>Health Checkups + Tourism</b><em>Your checkup at a top hospital, with a guided stay in Beijing or Shanghai while the results come in</em></span>
+      <span class="hcx-ban-go">Click <Icon name="right" /></span>
+    </a>
+    <a class="hcx-ban b3" href={procUrl(hc.slug, 'cancer-screening')}>
+      <span class="hcx-ban-img"><img src="/media/img/radiology-review.jpg" alt="" loading="lazy" /></span>
+      <span class="hcx-ban-txt"><b>Targeted Screening</b><em>Cancer, heart and women’s health programs built around your risk factors</em></span>
+      <span class="hcx-ban-go">Click <Icon name="right" /></span>
+    </a>
+  </div>
+
+  <h2 class="h2">Health checkup physicians in China</h2>
+  <table class="tbl">
+    <thead><tr><th>City</th><th>Doctor / Clinic</th><th>Rating</th><th></th></tr></thead>
+    <tbody>{docs.map((d) => (
+      <tr class="link" data-href={clinicUrl(d)}>
+        <td>{cityBySlug(d.city).name}</td>
+        <td><div class="doc"><img src={d.photo} alt="" loading="lazy" /><div><a href={clinicUrl(d)}>{d.name}</a><small>{d.clinic}</small></div></div></td>
+        <td class="num"><Stars value={d.rating} sm /> <small>({d.reviews})</small></td>
+        <td><a class="btn-sm" href={clinicUrl(d)}>Profile</a></td>
+      </tr>
+    ))}</tbody>
+  </table>
+  <p class="small muted">{docs.length} doctors · <span class="demo-flag">DEMO</span> profiles are fictional examples.</p>
+  <p class="disclaimer">The information on this page is general and does not replace advice from a doctor. Prices are indicative and may change. Doctors, clinics and reviews in this preview are fictional examples.</p>
+</div>
+<script>
+  const btn = document.getElementById('hsp-full');
+  const poster = document.getElementById('hsp-poster');
+  if (btn && poster) {
+    if (!document.fullscreenEnabled) btn.hidden = true;
+    btn.addEventListener('click', () => poster.requestFullscreen?.().catch(() => {}));
+  }
+</script>

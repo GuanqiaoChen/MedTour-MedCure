@@ -2,10 +2,11 @@
 import Site from '../layouts/Site.astro';
 import Icon from '../components/mx/Icon.astro';
 import ReviewCard from '../components/mx/ReviewCard.astro';
-import Finder from '../components/mx/Finder.astro';
-import { REVIEWS, DOCTORS, CITIES, SPECIALTIES, specBySlug } from '../data/cn';
+import HeroGlass from '../components/mx/HeroGlass.astro';
+import { REVIEWS, specBySlug } from '../data/cn';
 import { PARTNERS, PARTNER_DOCTORS, hospitalOf, partnerUrl, partnerDoctorUrl } from '../data/cn/partners';
 import { WHY } from '../data/cn/why';
+import { SITE } from '../config/site';
 
 // Featured testimonies: five-star reviews with a photo, one per specialty and one per opening line, newest first.
 const seen = new Set<string>();
@@ -17,16 +18,22 @@ const TOPICS: [string, string][] = [
   ['IVF', '/specialties/fertility-clinic/ivf'],
 ];
 const seniors = PARTNER_DOCTORS.filter((d) => d.title !== 'Attending Physician');
-const featured = REVIEWS.filter((r) => r.rating === 5 && r.avatar && r.doctor && r.text.length > 170 && !seen.has(r.spec!) && !seen.has(opening(r.text)) && seen.add(r.spec!) && seen.add(opening(r.text))).slice(0, 12);
+const featured = REVIEWS.filter((r) => r.rating === 5 && r.avatar && r.doctor && r.text.length > 170 && !seen.has(r.spec!) && !seen.has(opening(r.text)) && seen.add(r.spec!) && seen.add(opening(r.text))).slice(0, 18);
+// Certification marks shown under the four promises, in the order of the reference list.
+const CERTS: { src: string; alt: string; label: string; wide?: boolean }[] = [
+  { src: '/media/certs/jci.png', alt: 'Joint Commission International Gold Seal of Approval', label: 'JCI-accredited partner hospitals' },
+  { src: '/media/certs/gha-mtf.png', alt: 'Global Healthcare Accreditation: Medical Travel Facilitator Certification', label: 'GHA Medical Travel Facilitator' },
+  { src: '/media/certs/temos.png', alt: 'Temos Accredited Partner: Medical Travel Coordinators', label: 'Temos accredited coordinators' },
+  { src: '/media/certs/mta.png', alt: 'Medical Tourism Association', label: 'Medical Tourism Association', wide: true },
+  { src: '/media/certs/iso9001-bsi.png', alt: 'BSI ISO 9001 Quality Management Systems certified', label: 'ISO 9001 quality management', wide: true },
+];
+const SOCIAL: [string, string, string][] = [
+  ['facebook', 'Facebook', SITE.social.facebook], ['tiktok', 'TikTok', SITE.social.tiktok], ['youtube', 'YouTube', SITE.social.youtube],
+  ['instagram', 'Instagram', SITE.social.instagram], ['x', 'X', SITE.social.x],
+];
 ---
 <Site title="MedTour MedCure" description="China’s verified doctors and hospitals for medical tourism: compare prices, read patient reviews and get seen within 72 hours.">
-  <section class="hero" style="background-image:url(/demo/hero/hero.jpg)">
-    <div class="container">
-      <h2>Find your doctor!</h2>
-      <p>Get the procedure you need at affordable prices.</p>
-      <Finder />
-    </div>
-  </section>
+  <HeroGlass />
   <section class="topics" aria-label="Featured topics">
     <div class="container">
       <h3>Featured topics</h3>
@@ -40,9 +47,8 @@ const featured = REVIEWS.filter((r) => r.rating === 5 && r.avatar && r.doctor &&
 
   <section class="intro">
     <div class="container">
-      <h1 class="h-title">China’s best certified doctors and service providers for Medical Tourism</h1>
-      <p class="lead">Experience China’s top-ranked certified health professionals and service providers in Medical Tourism. Receive the best medical treatment in the country with <a href="/specialties">savings of up to 80%.</a></p>
-      <p class="lead" style="margin-top:22px">{DOCTORS.length} verified doctors, {SPECIALTIES.length} specialties and {CITIES.length} cities. Travel for fast, affordable health care with:</p>
+      <h1 class="h-title">Best Service Providers for Medical Tourism in China</h1>
+      <p class="lead">World-class medical care with <a href="/specialties">savings of up to 80%.</a></p>
       <ul class="feats">
         <li><a href={`/why-us/${WHY[0].slug}`}>
           <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="24" r="14"/><path d="M32 15l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2-4.5-4.4 6.2-.9z"/><path d="M23 35l-5 20 9-4 5 7 5-7 9 4-5-20"/></svg>
@@ -61,6 +67,12 @@ const featured = REVIEWS.filter((r) => r.rating === 5 && r.avatar && r.doctor &&
           <b>Escort and interpreter throughout your care</b><i>Learn more ›</i>
         </a></li>
       </ul>
+      <div class="certs" aria-label="Certifications and memberships">
+        <p class="certs-k">Certified &amp; accredited</p>
+        <ul>{CERTS.map((c) => (
+          <li class:list={{ wide: c.wide }}><img src={c.src} alt={c.alt} loading="lazy" decoding="async" /><span>{c.label}</span></li>
+        ))}</ul>
+      </div>
       <p class="more-link"><a href="/about-us#verification">Learn more about our verification process</a></p>
     </div>
   </section>
@@ -69,7 +81,7 @@ const featured = REVIEWS.filter((r) => r.rating === 5 && r.avatar && r.doctor &&
     <div class="container center">
       <h2 class="h-title" style="font-size:26px">Search by medical specialties or locations.</h2>
       <p class="lead">Because quality and affordability are our top priorities, we select highly qualified specialists in China’s leading medical destinations. All doctors provide high quality care at affordable prices, with an interpreter and coordinator by your side.<br /><a href="/china">Travel to China and save on healthcare.</a></p>
-      <div class="cards2">
+      <div class="cards2 compact">
         <div class="icard">
           <img src="/media/img/doctors-consult.jpg" alt="Doctors reviewing a case" loading="lazy" />
           <h3>Medical specialties.</h3>
@@ -122,11 +134,47 @@ const featured = REVIEWS.filter((r) => r.rating === 5 && r.avatar && r.doctor &&
       <p class="sub">Hear directly from our patients about their Medical Tourism experience.</p>
       <div class="slider">
         <button class="arrow prev" type="button" aria-label="Previous testimonies"><Icon name="left" /></button>
-        <div class="track" id="track">{featured.map((r) => <ReviewCard r={r} />)}</div>
+        <div class="track p3" id="track">{featured.map((r) => <ReviewCard r={r} />)}</div>
         <button class="arrow next" type="button" aria-label="Next testimonies"><Icon name="right" /></button>
       </div>
       <div class="testi-links"><a href="/submit-review">Write a review</a><a href="/testimonials/reviews">See more testimonials</a></div>
       <p class="small muted" style="margin-top:14px">Demo reviews: fictional samples for design preview.</p>
+    </div>
+  </section>
+
+  <section class="reach" aria-labelledby="reach-h">
+    <div class="container">
+      <h2 class="h-title" id="reach-h" style="font-size:30px">Talk to our patient coordinators.</h2>
+      <p class="sub">Free advice in English on doctors, prices and travel. No obligation.</p>
+      <div class="reach-cards">
+        <a class="rc" href={`tel:${SITE.phone.replace(/\s/g, '')}`}>
+          <span class="rc-ic"><Icon name="phone" /></span>
+          <small class="rc-k">Call us</small>
+          <b class="rc-v">{SITE.phone}</b>
+          <p>Speak with a coordinator about your treatment, the price and your trip.</p>
+          <span class="rc-m">{SITE.hotline}</span>
+        </a>
+        <a class="rc" href={`mailto:${SITE.email}`}>
+          <span class="rc-ic"><Icon name="mail" /></span>
+          <small class="rc-k">Email patient services</small>
+          <b class="rc-v">{SITE.email}</b>
+          <p>Send your questions and medical reports. A coordinator replies with next steps.</p>
+          <span class="rc-m">Reply within 24 hours</span>
+        </a>
+        <a class="rc" href="/contact">
+          <span class="rc-ic"><Icon name="clipboard" /></span>
+          <small class="rc-k">Online form</small>
+          <b class="rc-v">Submit a quote request</b>
+          <p>Tell us what you need and receive a personal treatment plan and price.</p>
+          <span class="rc-m">Free quote · No obligation</span>
+        </a>
+      </div>
+      <div class="social">
+        <span>Follow us</span>
+        <ul>{SOCIAL.map(([icon, name, href]) => (
+          <li><a href={href} target="_blank" rel="noopener" aria-label={`${SITE.name} on ${name}`} title={name}><Icon name={icon} /></a></li>
+        ))}</ul>
+      </div>
     </div>
   </section>
   <script>
@@ -134,7 +182,7 @@ const featured = REVIEWS.filter((r) => r.rating === 5 && r.avatar && r.doctor &&
     document.querySelectorAll<HTMLElement>('.slider').forEach((slider) => {
       const track = slider.querySelector<HTMLElement>('.track')!;
       const page = slider.hasAttribute('data-page');
-      const step = () => (page ? track.clientWidth + parseFloat(getComputedStyle(track).columnGap || '0') : (track.firstElementChild as HTMLElement).offsetWidth + 44);
+      const step = () => (page ? track.clientWidth + parseFloat(getComputedStyle(track).columnGap || '0') : (track.firstElementChild as HTMLElement).offsetWidth + parseFloat(getComputedStyle(track).columnGap || '0'));
       slider.querySelector('.arrow.prev')!.addEventListener('click', () => {
         const start = page && track.scrollLeft <= 4;
         track.scrollTo({ left: start ? track.scrollWidth : track.scrollLeft - step(), behavior: 'smooth' });

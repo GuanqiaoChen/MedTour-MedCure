@@ -2,6 +2,7 @@
 import Site from '../layouts/Site.astro';
 import CtaBand from '../components/mx/CtaBand.astro';
 import { priceSpan, procUrl } from '../data/cn';
+import { CHECKUP_MIN, CHECKUP_MAX } from '../data/cn/checkups';
 
 // Standard products show a price range (or one package price), semi-standard ones a starting price,
 // and treatments planned case by case a quote. Prices come from the same clinic data as the procedure pages.
@@ -37,7 +38,10 @@ const ROWS: Row[] = [
 const $ = (n: number) => `$${n.toLocaleString('en-US')}`;
 const rows = ROWS.map((r) => {
   let price = '';
-  if (r.procs) {
+  if (r.spec === 'health-checkups' && r.procs) {
+    // the 2027 screening programs on the Health Checkups page
+    price = `${$(CHECKUP_MIN)} – ${$(CHECKUP_MAX)}`;
+  } else if (r.procs) {
     const spans = r.procs.map((p) => priceSpan(r.spec!, p));
     price = `${$(Math.min(...spans.map((s) => s.min)))} – ${$(Math.max(...spans.map((s) => s.max)))}`;
   } else if (r.proc) {

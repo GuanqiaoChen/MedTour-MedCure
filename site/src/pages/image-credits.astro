@@ -4,6 +4,16 @@ import { CREDITS } from '../data/cn';
 import { PARTNERS } from '../data/cn/partners';
 const hospitalPhotos = PARTNERS.filter((p) => p.credit);
 const rows = Object.entries(CREDITS).sort(([a], [b]) => a.localeCompare(b));
+// Home page slideshow: free Pexels footage and photos (Pexels License), cut and colour-graded together.
+const PEX_VIDEOS: [string, string][] = [
+  ['41165816', 'Shanghai at night'], ['4489256', 'Doctor at work'], ['30897424', 'Great Wall'], ['33481534', 'Surgery'],
+  ['38368520', 'Li River, Guilin'], ['8381612', 'Hospital corridor'], ['39885508', 'Waiting area'], ['34811286', 'Forbidden City'],
+  ['35150986', 'Operating room'], ['4121352', 'Doctors in conversation'], ['33009782', 'The Bund, Shanghai'],
+];
+const PEX_PHOTOS: [string, string][] = [
+  ['37333836', 'Hospital building'], ['28999491', 'Patient lounge'], ['36546147', 'MRI suite'], ['13176357', 'CT scanner'],
+  ['15962798', 'Doctor portrait'], ['27666709', 'Doctor portrait'], ['15641080', 'Doctor portrait'], ['38618415', 'Doctor portrait'],
+];
 ---
 <Site title="Image credits">
   <div class="container page">
@@ -16,6 +26,10 @@ const rows = Object.entries(CREDITS).sort(([a], [b]) => a.localeCompare(b));
         <tr><td><img src={p.image} alt="" loading="lazy" style="width:80px;height:52px;object-fit:cover;border-radius:3px" /></td><td><a href={p.credit!.source}>{p.name}</a>{p.credit!.note && ` (${p.credit!.note})`}</td><td>{p.credit!.author}</td><td><a href={p.credit!.licenseUrl}>{p.credit!.license}</a></td></tr>
       ))}</tbody>
     </table>
+    <h2 class="h2">Home page slideshow</h2>
+    <p>The film and photos in the home page slideshow are from <a href="https://www.pexels.com/">Pexels</a> (<a href="https://www.pexels.com/license/">Pexels License</a>) and from licensed stock, cut and colour-graded for this site. The escort and interpreter photo is licensed stock, upscaled. Certification marks belong to their respective owners.</p>
+    <p><b>Video:</b> {PEX_VIDEOS.map(([id, t], i) => <>{i > 0 && ', '}<a href={`https://www.pexels.com/video/${id}/`}>{t}</a></>)}.</p>
+    <p><b>Photos:</b> {PEX_PHOTOS.map(([id, t], i) => <>{i > 0 && ', '}<a href={`https://www.pexels.com/photo/${id}/`}>{t}</a></>)}.</p>
     <h2 class="h2">City and attraction photographs</h2>
     <table class="tbl">
       <thead><tr><th>Image</th><th>Title</th><th>Author</th><th>License</th></tr></thead>

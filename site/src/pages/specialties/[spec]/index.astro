@@ -4,13 +4,24 @@ import SpecSidebar from '../../../components/mx/SpecSidebar.astro';
 import RightRail from '../../../components/mx/RightRail.astro';
 import NewsList from '../../../components/mx/NewsList.astro';
 import Stars from '../../../components/mx/Stars.astro';
+import CheckupComparison from '../../../components/mx/CheckupComparison.astro';
 import { SPECIALTIES, doctorsBySpec, cityBySlug, clinicUrl, save, usd, cap, reviewsBySpec, type Specialty } from '../../../data/cn';
 export const getStaticPaths = () => SPECIALTIES.map((s) => ({ params: { spec: s.slug }, props: { s } }));
 const { s } = Astro.props as { s: Specialty };
 const docs = doctorsBySpec(s.slug).sort((a, b) => b.rating - a.rating || b.reviews - a.reviews);
 const nrev = reviewsBySpec(s.slug).length;
 const title = `${cap(s.noun)} savings and locations in China`;
+// Health checkups use the package comparison layout (2027 programs, add-ons, instructions) at full width.
+const checkups = s.slug === 'health-checkups';
 ---
+{checkups ? (
+<Site title="Health Checkup Package Comparison 2027" nav="/specialties" description="Compare China health checkup programs for 2027: every test in each program, prices in USD, add-ons and how to prepare.">
+  <div class="container page">
+    <p class="crumbs"><a href="/">Home</a> › <a href="/specialties">Specialties</a> › {s.name}</p>
+    <CheckupComparison docs={docs} />
+  </div>
+</Site>
+) : (
 <Site title={title} nav="/specialties" description={`${s.intro} Compare ${docs.length} verified doctors, prices and savings.`}>
   <div class="container page">
     <p class="crumbs"><a href="/">Home</a> › <a href="/specialties">Specialties</a> › {s.name}</p>
@@ -53,3 +64,4 @@ const title = `${cap(s.noun)} savings and locations in China`;
     </div>
   </div>
 </Site>
+)}
