@@ -1,7 +1,5 @@
 ---
-// Home hero: four slides seen through one "wiped glass" shape (two slanted panes, a round pane and a corner shard).
-// Slides with one medium (the film, the escort photo) show it through the whole shape, where the upper pane and the
-// corner shard join into one piece; the hospital and doctor slides put a different photo in each pane. The two calls to action stay put while the slides change.
+// The film uses the outline traced from the reference recording. The other slides keep their photo panes.
 import Icon from './Icon.astro';
 import { SITE } from '../../config/site';
 
@@ -45,6 +43,13 @@ const chatHref = SITE.whatsapp
 <section class="hg" aria-roledescription="carousel" aria-label="Medical tourism in China">
   <svg class="hg-defs" width="0" height="0" aria-hidden="true">
     <defs>
+      <clipPath id="hg-film-glass" clipPathUnits="objectBoundingBox">
+        <path transform="scale(.000484966 .000917431)"
+          d="M932 29 C1241 119 1551 197 1861 264 L1804 540 L1643 506 L2023 744 L1889 992
+             C1804 956 1622 857 1312 749 L1455 864 L1329 1090 L1269 1090
+             C862 942 456 837 49 777 L139 504 C383 542 627 596 871 664
+             C833 498 946 433 1002 417 L808 278 Z" />
+      </clipPath>
       <clipPath id="hg-glass" clipPathUnits="objectBoundingBox">
         <polygon points=".2867,.03 1,.12 1,1 .7067,1 .6733,.532 .2667,.47" />
         <polygon points=".02,.56 .66,.69 .6333,1 0,.9" />
@@ -55,7 +60,7 @@ const chatHref = SITE.whatsapp
   <div class="hg-stage">
     {SLIDES.map((s, i) => (
       <div class:list={['hg-slide', { on: i === 0 }]} data-i={i} aria-hidden={i === 0 ? undefined : 'true'}>
-        <div class="hg-glass">
+        <div class:list={['hg-glass', { 'hg-film': s.kind === 'video' }]}>
           {s.kind === 'video' && (
             <video class="hg-whole" muted loop playsinline preload="metadata" poster={s.poster} data-src={s.src} data-sm={s.sm} aria-label="Hospitals, doctors and cities of China"></video>
           )}

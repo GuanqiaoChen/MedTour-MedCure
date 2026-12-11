@@ -1,18 +1,19 @@
 ---
-// Right rail: locations (Beijing, Shanghai, Guangzhou, Shenzhen, then popular, gateway and coastal cities) with doctor counts.
-// Each city opens a dropdown of its hospitals: the partner hospitals in Beijing and Shanghai, the doctors' centers elsewhere.
 import Ad from './Ad.astro';
-import { CITIES, DOCTORS, clinicUrl } from '../../data/cn';
+import { CITIES, DOCTORS, MEDICAL_LOCATIONS, originalDoctors, clinicUrl } from '../../data/cn';
 import { partnersIn, hospitalOf, partnerUrl } from '../../data/cn/partners';
 interface Props { spec?: string; title?: string; benefits?: string[]; ad?: number; prices?: boolean }
 const { spec, title = 'Locations', benefits, ad = 0, prices } = Astro.props;
 const n = (k: number) => `${k} ${k === 1 ? 'doctor' : 'doctors'}`;
-const rows = CITIES.map((c) => {
-  const ds = DOCTORS.filter((d) => d.city === c.slug && (!spec || d.spec === spec));
+const medicalDirectory = Astro.url.pathname.split('/')[1] === 'specialties';
+const rows = (medicalDirectory ? MEDICAL_LOCATIONS : CITIES).map((c) => {
+  const ds = (medicalDirectory ? DOCTORS : originalDoctors).filter((d) => d.city === c.slug && (!spec || d.spec === spec));
   const partners = partnersIn(c.slug);
   const hospitals = partners.length
     ? partners.map((p) => ({ name: p.name, href: partnerUrl(p), k: ds.filter((d) => hospitalOf(d)?.slug === p.slug).length })).filter((h) => h.k > 0)
     : ds.map((d) => ({ name: d.clinic, href: clinicUrl(d), k: 1 }));
+  const other = ds.length - hospitals.reduce((total, h) => total + h.k, 0);
+  if (medicalDirectory && other > 0) hospitals.push({ name: 'Other clinics', href: `/locations/${c.slug}#specialists`, k: other });
   return { c, k: ds.length, hospitals };
 }).filter((r) => r.k > 0);
 const BEN = benefits ?? ['Doctors checked every year', 'Seen within 72 hours, no waiting list', 'Save up to 80% on treatment', 'Interpreter at every appointment', 'Airport pickup and hotel booking', 'English reports to take home'];

@@ -12,6 +12,7 @@ interface Props { d: Doctor; tab: 'clinic' | 'doctor' | 'procedures' | 'testimon
 const { d, tab } = Astro.props;
 const s = specBySlug(d.spec);
 const city = cityBySlug(d.city);
+const location = d.district ? `${d.district}, ${city.name}` : city.name;
 const revs = reviewsByDoctor(d.id);
 const focus = s.procedures.filter((p) => d.focus.includes(p.slug));
 const others = doctorsBySpec(s.slug).filter((x) => x.id !== d.id).sort((a, b) => (a.city === d.city ? -1 : 0) - (b.city === d.city ? -1 : 0) || b.rating - a.rating).slice(0, 8);
@@ -56,7 +57,7 @@ const ICONS = ['tooth', 'heart', 'eye', 'bone', 'lab', 'steth', 'shield', 'docto
           <dt>Hours</dt><dd>{d.hours}</dd>
           <dt>Time zone</dt><dd>UTC+8 (China Standard Time)</dd>
         </dl>
-        <p class="just">{d.clinic} is a {s.clinic} in {d.district}, {city.name}, led by {d.name}. The clinic focuses on {focus.map((p) => p.name.toLowerCase()).join(', ')} and receives international patients every week with interpreter support.</p>
+        <p class="just">{d.clinic} is a {s.clinic} in {location}, led by {d.name}. The clinic focuses on {focus.map((p) => p.name.toLowerCase()).join(', ')} and receives international patients every week with interpreter support.</p>
         <div class="infocard">
           <dl>
             <dt>License</dt><dd>Demo record — real profiles show the license number</dd>

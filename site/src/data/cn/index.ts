@@ -41,7 +41,21 @@ export const CITIES = (citiesJson as (Omit<City, 'group'> & { group: string })[]
   .map((c, i) => ({ c, i }))
   .sort((a, b) => rank(a.c) - rank(b.c) || a.i - b.i)
   .map(({ c }) => ({ ...c, group: regroup(c) }) as City);
-export const DOCTORS = doctorsJson as Doctor[];
+export const MEDICAL_LOCATIONS = CITIES.filter((c) => c.slug === 'beijing' || c.slug === 'shanghai');
+export const originalDoctors = doctorsJson as Doctor[];
+const medicalCitySlugs = new Set(MEDICAL_LOCATIONS.map((c) => c.slug));
+export const DOCTORS = originalDoctors.map((d, i): Doctor => {
+  if (medicalCitySlugs.has(d.city)) return d;
+  const city = MEDICAL_LOCATIONS[i % MEDICAL_LOCATIONS.length];
+  const originalCity = CITIES.find((c) => c.slug === d.city)!;
+  return {
+    ...d,
+    city: city.slug,
+    district: '',
+    address: `${city.name}, China`,
+    bio: d.bio.map((paragraph) => paragraph.replace(`in ${d.district}, ${originalCity.name}.`, `in ${city.name}.`)),
+  };
+});
 export const REVIEWS = reviewsJson as Review[];
 export const CREDITS = creditsJson as Record<string, Credit>;
 

@@ -4,31 +4,27 @@ import CityList from '../../components/mx/CityList.astro';
 import Ad from '../../components/mx/Ad.astro';
 import NewsList from '../../components/mx/NewsList.astro';
 import OsmMap from '../../components/mx/OsmMap.astro';
-import { CITIES, GROUPS, doctorsByCity, cityPhoto } from '../../data/cn';
+import { MEDICAL_LOCATIONS, doctorsByCity, cityPhoto } from '../../data/cn';
 ---
-<Site title="Medical tourism destinations in China" description="27 Chinese cities for medical tourism: mega cities, popular medical hubs, gateway cities and coastal resorts, with doctors, hotels and travel information.">
+<Site title="Medical tourism destinations in China" description="Explore medical care in Beijing and Shanghai, with doctors, hotels and travel information for both cities.">
   <div class="container page">
     <div class="cols two">
       <aside class="l"><CityList /><Ad kind={3} /></aside>
       <div class="body">
         <h1 class="p-title">Medical tourism destinations in China</h1>
-        <p class="just">We work with verified doctors in {CITIES.length} Chinese cities. The four <b>mega cities</b>, Beijing, Shanghai, Guangzhou and Shenzhen, have the largest hospitals, the widest choice of specialists and direct flights from every continent. <b>Popular cities</b> such as Chongqing, Xi’an and Chengdu combine strong regional hospitals with famous sights. <b>Gateway cities</b> sit next to Hong Kong, Macau and China’s land borders, so patients from neighboring countries arrive in hours. <b>Coast and island</b> destinations combine treatment with recovery by the sea, including the Boao Lecheng medical tourism zone in Hainan.</p>
-        <div class="figure"><img src="/media/img/shanghai-lujiazui-fog.jpg" alt="Shanghai skyline" /><span class="label">{CITIES.length} destinations</span></div>
+        <p class="just">Explore medical care in <b>Beijing</b> and <b>Shanghai</b>. Both cities have major hospitals, a wide choice of specialists and direct international flights.</p>
+        <div class="figure"><img src="/media/img/shanghai-lujiazui-fog.jpg" alt="Shanghai skyline" /><span class="label">{MEDICAL_LOCATIONS.length} destinations</span></div>
         <OsmMap lat={32} lon={108} zoom={4} title="Map of China" h={340} />
-        {GROUPS.map(([g, label]) => (
-          <>
-            <h2 class="h2">{label}</h2>
-            <table class="tbl">
-              <thead><tr><th>City</th><th>Known for</th><th>Doctors</th><th>Hotels from</th><th>Best time</th></tr></thead>
-              <tbody>{CITIES.filter((c) => c.group === g).map((c) => (
-                <tr class="link" data-href={`/locations/${c.slug}`}>
-                  <td><div class="doc"><img src={cityPhoto(c)} alt="" loading="lazy" style="border-radius:4px;width:54px" /><a href={`/locations/${c.slug}`}><b>{c.name}</b></a></div></td>
-                  <td>{c.tagline}</td><td>{doctorsByCity(c.slug).length}</td><td class="num">USD {c.stay[0]}</td><td>{c.best}</td>
-                </tr>
-              ))}</tbody>
-            </table>
-          </>
-        ))}
+        <h2 class="h2">Mega cities</h2>
+        <table class="tbl">
+          <thead><tr><th>City</th><th>Known for</th><th>Doctors</th><th>Hotels from</th><th>Best time</th></tr></thead>
+          <tbody>{MEDICAL_LOCATIONS.map((c) => (
+            <tr class="link" data-href={`/locations/${c.slug}`}>
+              <td><div class="doc"><img src={cityPhoto(c)} alt="" loading="lazy" style="border-radius:4px;width:54px" /><a href={`/locations/${c.slug}`}><b>{c.name}</b></a></div></td>
+              <td>{c.tagline}</td><td>{doctorsByCity(c.slug).length}</td><td class="num">USD {c.stay[0]}</td><td>{c.best}</td>
+            </tr>
+          ))}</tbody>
+        </table>
         <NewsList title="Recent articles" n={3} />
       </div>
     </div>

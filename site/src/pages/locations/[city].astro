@@ -39,7 +39,7 @@ const groupLabel = { mega: 'Mega city', popular: 'Popular city', gateway: 'Gatew
           <h2 class="h2" id="specialists">Top medical specialists in {c.name}</h2>
           <table class="tbl">
             <thead><tr><th>Specialty</th><th>Doctor</th><th>Rating</th><th></th></tr></thead>
-            <tbody>{docs.map((d) => (
+            <tbody>{docs.length === 0 && <tr><td colspan="4"><a href="/locations">Explore specialists in Beijing and Shanghai</a></td></tr>}{docs.map((d) => (
               <tr class="link" data-href={clinicUrl(d)}>
                 <td>{specBySlug(d.spec).name}</td>
                 <td><div class="doc"><img src={d.photo} alt="" loading="lazy" /><div><a href={clinicUrl(d)}>{d.name}</a><small>{d.clinic}</small></div></div></td>
@@ -105,7 +105,7 @@ const groupLabel = { mega: 'Mega city', popular: 'Popular city', gateway: 'Gatew
         <NewsList title="Recent articles" n={2} />
       </div>
       <aside class="r">
-        <div class="box"><h4>{c.name} medical specialties</h4><ul>{specs.map(({ s, n }) => <li><a href={`/specialties/${s.slug}`}>{s.name}</a><em>{n}</em></li>)}</ul></div>
+        {specs.length > 0 && <div class="box"><h4>{c.name} medical specialties</h4><ul>{specs.map(({ s, n }) => <li><a href={`/specialties/${s.slug}`}>{s.name}</a><em>{n}</em></li>)}</ul></div>}
         <div class="box"><h4>City advantages</h4><div class="pad"><ul class="check">{c.advantages.map((a) => <li>{a}</li>)}</ul></div></div>
         {revs.length > 0 && <div class="box"><h4>Patient reviews</h4><div class="pad" style="display:grid;gap:10px">{revs.map((r) => <MiniReview r={r} />)}</div></div>}
         <Ad kind={0} />

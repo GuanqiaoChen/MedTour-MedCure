@@ -1,7 +1,7 @@
 // Blog content: the existing editorial posts plus generated city guides, specialty Q&As, tips and videos.
 import { POSTS } from '../posts';
 import { STORIES } from '../stories';
-import { CITIES, SPECIALTIES, cityPhoto, doctorsByCity, doctorsBySpec, save, usd } from './index';
+import { CITIES, SPECIALTIES, cityPhoto, originalDoctors, save, usd } from './index';
 
 export type Block = string | { h: string } | { q: string } | { list: string[] } | { img: string; cap?: string } | { video: string; poster: string };
 export type Kind = 'blog' | 'articles' | 'videos' | 'qa' | 'tips';
@@ -23,7 +23,7 @@ const fromPosts: Article[] = POSTS.map((p, i) => ({
 const day = (n: number) => { const d = new Date(Date.UTC(2026, 10, 30) - n * 86400000 * 3); return d.toISOString().slice(0, 10); };
 
 const cityGuides: Article[] = CITIES.map((c, i) => {
-  const docs = doctorsByCity(c.slug);
+  const docs = originalDoctors.filter((d) => d.city === c.slug);
   const specs = [...new Set(docs.map((d) => SPECIALTIES.find((s) => s.slug === d.spec)!.name))];
   return {
     slug: `medical-travel-guide-${c.slug}`, kind: 'articles', topic: 'Destinations', title: `Medical travel guide to ${c.name}: hospitals, hotels and getting around`,
@@ -49,6 +49,7 @@ const cityGuides: Article[] = CITIES.map((c, i) => {
 
 const specQa: Article[] = SPECIALTIES.map((s, i) => {
   const p0 = [...s.procedures].sort((a, b) => save(b) - save(a))[0];
+  const docs = originalDoctors.filter((d) => d.spec === s.slug);
   return {
     slug: `${s.slug}-in-china-questions`, kind: 'qa', topic: s.slug === 'health-checkups' ? 'Health checkups' : 'Treatments',
     title: `${s.name} in China: your questions answered`, excerpt: `${s.intro} We answer the questions patients ask most often before traveling.`,
@@ -59,7 +60,7 @@ const specQa: Article[] = SPECIALTIES.map((s, i) => {
       `Savings reach about ${save(p0)}% for ${p0.name.toLowerCase()}: around ${usd(p0.cn)} in China compared with about ${usd(p0.us)} in the US.`,
       { list: s.procedures.map((p) => `${p.name}: ${usd(p.cn)} (save ${save(p)}%)`) },
       { h: 'How many doctors are in your network?' },
-      `${doctorsBySpec(s.slug).length} verified doctors in ${new Set(doctorsBySpec(s.slug).map((d) => d.city)).size} cities.`,
+      `${docs.length} verified doctors in ${new Set(docs.map((d) => d.city)).size} cities.`,
       ...s.procedures.flatMap((p) => p.faq.slice(0, 1).flatMap(([q, a]) => [{ h: q } as Block, a])),
     ],
   };

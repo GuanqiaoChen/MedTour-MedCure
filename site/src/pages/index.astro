@@ -79,20 +79,22 @@ const SOCIAL: [string, string, string][] = [
 
   <section class="band gray">
     <div class="container center">
-      <h2 class="h-title" style="font-size:26px">Search by medical specialties or locations.</h2>
-      <p class="lead">Because quality and affordability are our top priorities, we select highly qualified specialists in China’s leading medical destinations. All doctors provide high quality care at affordable prices, with an interpreter and coordinator by your side.<br /><a href="/china">Travel to China and save on healthcare.</a></p>
-      <div class="cards2 compact">
-        <div class="icard">
-          <img src="/media/img/doctors-consult.jpg" alt="Doctors reviewing a case" loading="lazy" />
-          <h3>Medical specialties.</h3>
-          <p>We review and filter hundreds of doctors to present you with the most trusted options.</p>
-          <a class="btn-outline" href="/specialties">See more</a>
+      <h2 class="h-title" style="font-size:26px">Explore Medical Care in China</h2>
+      <p class="lead"><a href="/china">Travel to China and save on healthcare</a></p>
+      <div class="care-entrances">
+        <div class="care-entrance">
+          <img src="/media/img/doctors-consult.jpg" alt="" loading="lazy" />
+          <div>
+            <h3>Find Your Specialist</h3>
+            <a class="btn-blue" href="/specialties">EXPLORE SPECIALTIES</a>
+          </div>
         </div>
-        <div class="icard">
-          <img src="/demo/places/shanghai-2.jpg" alt="Yu Garden and the skyline of Shanghai" loading="lazy" />
-          <h3>Locations.</h3>
-          <p>Verified doctors and clinics located in top medical destinations in China.</p>
-          <a class="btn-outline" href="/locations">See more</a>
+        <div class="care-entrance">
+          <img src="/demo/places/shanghai-2.jpg" alt="" loading="lazy" />
+          <div>
+            <h3>Choose Your Destination</h3>
+            <a class="btn-blue" href="/locations">EXPLORE LOCATIONS</a>
+          </div>
         </div>
       </div>
     </div>
@@ -194,3 +196,18 @@ const SOCIAL: [string, string, string][] = [
     });
   </script>
 </Site>
+
+<style>
+  .care-entrances { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 28px; }
+  .care-entrance { position: relative; isolation: isolate; display: grid; align-items: end; aspect-ratio: 3 / 2; color: #fff; }
+  .care-entrance img, .care-entrance::after { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+  .care-entrance img { object-fit: cover; }
+  .care-entrance::after { content: ''; background: linear-gradient(180deg, transparent 30%, rgb(9 22 36 / 80%) 100%); }
+  .care-entrance > div { padding: 0 12px clamp(14px, 2vw, 26px); }
+  .care-entrance h3 { margin: 0 0 12px; font-size: clamp(21px, 2.6vw, 30px); line-height: 1.2; }
+  .care-entrance .btn-blue { font-size: 14px; }
+
+  @media (max-width: 600px) {
+    .care-entrances { grid-template-columns: 1fr; margin-top: 20px; }
+  }
+</style>

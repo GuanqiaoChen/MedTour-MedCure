@@ -3,7 +3,7 @@
 // Doctors are the fictional demo doctors: every Beijing and Shanghai doctor is affiliated with the partner
 // hospital that fits their specialty and also consults at their own center (their clinic page).
 import { HOSPITALS as DIRECTORY, type Credit } from '../hospitals';
-import { DOCTORS, type Doctor } from './index';
+import { originalDoctors, type Doctor } from './index';
 
 export type Partner = {
   slug: string; name: string; short: string; city: 'beijing' | 'shanghai'; cityName: string; district: string; founded: number;
@@ -63,12 +63,14 @@ const BY_SPEC: Record<'beijing' | 'shanghai', Record<string, string>> = {
 };
 
 const RANK: Record<string, number> = { 'Chief Physician': 0, 'Associate Chief Physician': 1, 'Attending Physician': 2 };
+const originalPracticeCities = new Map(originalDoctors.map((d) => [d.id, d.city]));
 export const hospitalOf = (d: Doctor): Partner | undefined => {
+  if (originalPracticeCities.get(d.id) !== d.city) return undefined;
   const map = BY_SPEC[d.city as 'beijing' | 'shanghai'];
   return map ? PARTNERS.find((p) => p.slug === map[d.spec]) : undefined;
 };
 // Partner doctors, most senior first.
-export const PARTNER_DOCTORS: Doctor[] = DOCTORS.filter((d) => hospitalOf(d)).sort((a, b) => RANK[a.title] - RANK[b.title] || b.years - a.years || a.id.localeCompare(b.id));
+export const PARTNER_DOCTORS: Doctor[] = originalDoctors.filter((d) => hospitalOf(d)).sort((a, b) => RANK[a.title] - RANK[b.title] || b.years - a.years || a.id.localeCompare(b.id));
 export const doctorsAt = (slug: string) => PARTNER_DOCTORS.filter((d) => hospitalOf(d)!.slug === slug);
 export const partnerBySlug = (slug: string) => PARTNERS.find((p) => p.slug === slug);
 export const partnersIn = (city: string) => PARTNERS.filter((p) => p.city === city);
