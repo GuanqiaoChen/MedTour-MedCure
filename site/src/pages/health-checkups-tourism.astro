@@ -2,12 +2,10 @@
 import Site from '../layouts/Site.astro';
 import Icon from '../components/mx/Icon.astro';
 import CtaBand from '../components/mx/CtaBand.astro';
-import { SITE } from '../config/site';
 import { specBySlug, procUrl } from '../data/cn';
 import { PARTNERS, PARTNER_DOCTORS, hospitalOf, partnerUrl, partnerDoctorUrl } from '../data/cn/partners';
 import { PROGRAMS, TESTS, has } from '../data/cn/checkups';
 const quote = `/contact?topic=${encodeURIComponent('Health Checkups + Tourism')}`;
-const partnerTourEmail = `mailto:${SITE.email}?subject=${encodeURIComponent('Quote request for Beijing + Shanghai travel package')}`;
 const hc = specBySlug('health-checkups');
 const hospitals = PARTNERS.filter((p) => p.checkup);
 const doctors = PARTNER_DOCTORS.filter((d) => d.spec === 'health-checkups');
@@ -129,12 +127,9 @@ const FAQ: [string, string][] = [
         <h3>{t.title}<small>{t.days}</small></h3>
         <p class="itin-summary">{t.summary}</p>
         <ol role="list">{t.plan.map(([day, activity]) => <li><b>{day}:</b> {activity}</li>)}</ol>
-        <div class="itin-actions">
-          <a class:list={['pill', { solid: !t.complimentary }]} href={`/contact?package=${encodeURIComponent(`${t.title} ${t.complimentary ? 'checkup with a complimentary city tour' : 'travel package'}`)}`}>
-            {t.complimentary ? 'Ask About the Tour' : 'Get a Free Quote'}
-          </a>
-          {!t.complimentary && <a class="itin-email" href={partnerTourEmail}>Email us</a>}
-        </div>
+        <a class:list={['pill', { solid: !t.complimentary }]} href={`/contact?package=${encodeURIComponent(`${t.title} ${t.complimentary ? 'checkup with a complimentary city tour' : 'travel package'}`)}`}>
+          {t.complimentary ? 'Ask About the Tour' : 'Get a Free Quote'}
+        </a>
       </article>
     ))}</div>
     <div class="incl">
@@ -201,8 +196,7 @@ const FAQ: [string, string][] = [
   .itin-offer-paid { background: #f6ebcb; color: #63471e; }
   .itin-summary { margin: 2px 0 10px; font-size: 15px; }
   .itin ol { list-style: none; padding-left: 0; }
-  .itin-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: auto; }
-  .itin-email { font-size: 14px; font-weight: 700; }
+  .itin .pill { align-self: flex-start; margin-top: auto; }
 
   @media (max-width: 767px) {
     .trip-stats > div:last-child { grid-column: 1 / -1; }
