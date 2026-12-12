@@ -1,5 +1,5 @@
 ---
-// The film uses the outline traced from the reference recording. The other slides keep their photo panes.
+// Only the film uses the outline traced from the reference recording.
 import Icon from './Icon.astro';
 import { SITE } from '../../config/site';
 
@@ -7,7 +7,7 @@ type Pane = { src: string; pos: string; alt: string };
 type Slide = { eyebrow: string; title: string; text: string } & (
   | { kind: 'video'; src: string; sm: string; poster: string }
   | { kind: 'image'; src: string; pos: string; alt: string }
-  | { kind: 'panes'; panes: [Pane, Pane, Pane, Pane] } // upper pane, lower pane, corner shard, round pane
+  | { kind: 'panes'; layout: 'hospitals' | 'doctors'; panes: [Pane, Pane, Pane, Pane] }
 );
 
 const D = '/demo/hero/';
@@ -15,7 +15,7 @@ const SLIDES: Slide[] = [
   { kind: 'video', src: `${D}glass-film.mp4`, sm: `${D}glass-film-sm.mp4`, poster: `${D}glass-film.jpg`,
     eyebrow: 'Medical tourism in China', title: 'World-class care, up to 80% less',
     text: 'Top Grade 3A hospitals, senior specialists and a personal coordinator from the day you land.' },
-  { kind: 'panes', eyebrow: 'Hospitals', title: 'China’s leading hospitals',
+  { kind: 'panes', layout: 'hospitals', eyebrow: 'Hospitals', title: 'China’s leading hospitals',
     text: 'Grade 3A hospitals with international wards, the latest imaging and English-speaking staff.',
     panes: [
       { src: `${D}hosp-building.jpg`, pos: '50% 38%', alt: 'A Grade 3A hospital building in traditional Chinese style' },
@@ -26,11 +26,11 @@ const SLIDES: Slide[] = [
   { kind: 'image', src: `${D}escort.jpg`, pos: '20% 30%', alt: 'A patient coordinator walking a patient through a hospital corridor',
     eyebrow: 'Escort & interpreter', title: 'By your side, every step',
     text: 'A personal escort and medical interpreter at every appointment, from airport pickup to your flight home.' },
-  { kind: 'panes', eyebrow: 'Partner doctors', title: 'Senior specialists you can trust',
+  { kind: 'panes', layout: 'doctors', eyebrow: 'Partner doctors', title: 'Senior specialists you can trust',
     text: 'Chief physicians from the top hospitals in Beijing and Shanghai, verified by our medical team.',
     panes: [
-      { src: `${D}doc-p0.jpg`, pos: '50% 50%', alt: 'Partner doctor' },
-      { src: `${D}doc-p1.jpg`, pos: '50% 50%', alt: 'Partner doctor' },
+      { src: `${D}doc-p0.jpg`, pos: '90% 50%', alt: 'Partner doctor' },
+      { src: `${D}doc-p1.jpg`, pos: '18% 50%', alt: 'Partner doctor' },
       { src: `${D}doc-p2.jpg`, pos: '50% 50%', alt: 'Partner doctor' },
       { src: `${D}doc-p3.jpg`, pos: '50% 50%', alt: 'Chief physician' },
     ] },
@@ -50,23 +50,18 @@ const chatHref = SITE.whatsapp
              C862 942 456 837 49 777 L139 504 C383 542 627 596 871 664
              C833 498 946 433 1002 417 L808 278 Z" />
       </clipPath>
-      <clipPath id="hg-glass" clipPathUnits="objectBoundingBox">
-        <polygon points=".2867,.03 1,.12 1,1 .7067,1 .6733,.532 .2667,.47" />
-        <polygon points=".02,.56 .66,.69 .6333,1 0,.9" />
-        <ellipse cx=".4667" cy=".56" rx=".19" ry=".285" />
-      </clipPath>
     </defs>
   </svg>
   <div class="hg-stage">
     {SLIDES.map((s, i) => (
       <div class:list={['hg-slide', { on: i === 0 }]} data-i={i} aria-hidden={i === 0 ? undefined : 'true'}>
-        <div class:list={['hg-glass', { 'hg-film': s.kind === 'video' }]}>
+        <div class:list={['hg-media', s.kind === 'panes' ? ['hg-mosaic', `hg-${s.layout}`] : `hg-${s.kind}`]}>
           {s.kind === 'video' && (
             <video class="hg-whole" muted loop playsinline preload="metadata" poster={s.poster} data-src={s.src} data-sm={s.sm} aria-label="Hospitals, doctors and cities of China"></video>
           )}
           {s.kind === 'image' && <img class="hg-whole" src={s.src} alt={s.alt} style={`object-position:${s.pos}`} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />}
-          {s.kind === 'panes' && s.panes.map((p, k) => (
-            <div class={`hg-pane p${k}`}><img src={p.src} alt={p.alt} style={`object-position:${p.pos}`} loading="lazy" decoding="async" /></div>
+          {s.kind === 'panes' && s.panes.map((p) => (
+            <img src={p.src} alt={p.alt} style={`object-position:${p.pos}`} loading="lazy" decoding="async" />
           ))}
         </div>
       </div>

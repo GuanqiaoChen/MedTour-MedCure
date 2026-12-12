@@ -34,6 +34,12 @@ const SOCIAL: [string, string, string][] = [
 ---
 <Site title="MedTour MedCure" description="China’s verified doctors and hospitals for medical tourism: compare prices, read patient reviews and get seen within 72 hours.">
   <HeroGlass />
+  <section class="container certs" aria-labelledby="home-certifications">
+    <p class="certs-k" id="home-certifications">Certified &amp; accredited</p>
+    <ul>{CERTS.map((c) => (
+      <li class:list={{ wide: c.wide }}><img src={c.src} alt={c.alt} loading="lazy" decoding="async" /><span>{c.label}</span></li>
+    ))}</ul>
+  </section>
   <section class="topics" aria-label="Featured topics">
     <div class="container">
       <h3>Featured topics</h3>
@@ -67,12 +73,6 @@ const SOCIAL: [string, string, string][] = [
           <b>Escort and interpreter throughout your care</b><i>Learn more ›</i>
         </a></li>
       </ul>
-      <div class="certs" aria-label="Certifications and memberships">
-        <p class="certs-k">Certified &amp; accredited</p>
-        <ul>{CERTS.map((c) => (
-          <li class:list={{ wide: c.wide }}><img src={c.src} alt={c.alt} loading="lazy" decoding="async" /><span>{c.label}</span></li>
-        ))}</ul>
-      </div>
       <p class="more-link"><a href="/about-us#verification">Learn more about our verification process</a></p>
     </div>
   </section>
