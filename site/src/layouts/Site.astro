@@ -51,13 +51,17 @@ const chatHref = SITE.whatsapp
         const mega = href === '/specialties';
         const menu = mega || !!sub;
         const menuId = `nav-submenu-${index}`;
+        const on = activeItem(href, sub) || (mega && path === '/health-checkups-tourism');
         return (
           <li class:list={{ 'has-sub': menu, 'has-mega': mega }}>
             <div class="nav-item">
-              <a href={href} class:list={{ on: activeItem(href, sub) || (mega && path === '/health-checkups-tourism') }}>{label}</a>
-              {menu && <button type="button" class="nav-toggle" aria-label={`${label} submenu`} aria-controls={menuId} aria-expanded="false"><Icon name="caret" /></button>}
+              {menu ? (
+                <button type="button" class:list={['nav-toggle', { on }]} aria-label={`${label} submenu`} aria-controls={menuId} aria-expanded="false">
+                  {label}<Icon name="chevron-down" />
+                </button>
+              ) : <a href={href} class:list={{ on }}>{label}</a>}
             </div>
-            {menu && <div id={menuId} class:list={['nav-submenu', { 'nav-mega': mega }]} hidden>
+            {menu && <div id={menuId} class:list={['nav-submenu', { 'nav-mega': mega }]} inert>
               {mega ? <SpecialtiesMenu /> : <ul>{sub!.map(([l, h]) => <li><a href={h} class:list={{ on: path === h }}>{l}</a></li>)}</ul>}
             </div>}
           </li>
@@ -112,9 +116,18 @@ const chatHref = SITE.whatsapp
     }));
     let current: typeof entries[number] | undefined;
     const show = (entry?: typeof entries[number]) => {
-      if (current) { current.button.setAttribute('aria-expanded', 'false'); current.menu.hidden = true; }
+      if (entry === current) return;
+      if (current) {
+        current.button.setAttribute('aria-expanded', 'false');
+        current.menu.removeAttribute('data-open');
+        current.menu.inert = true;
+      }
       current = entry;
-      if (entry) { entry.button.setAttribute('aria-expanded', 'true'); entry.menu.hidden = false; }
+      if (entry) {
+        entry.button.setAttribute('aria-expanded', 'true');
+        entry.menu.setAttribute('data-open', '');
+        entry.menu.inert = false;
+      }
     };
     const setMobileNav = (open: boolean) => {
       nav.classList.toggle('open', open);
@@ -123,9 +136,15 @@ const chatHref = SITE.whatsapp
     };
     for (const entry of entries) {
       entry.button.addEventListener('click', () => show(current === entry ? undefined : entry));
+      entry.button.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowDown') return;
+        e.preventDefault();
+        show(entry);
+        entry.menu.querySelector('a')?.focus();
+      });
       entry.item.addEventListener('pointerenter', (e) => { if (desktop.matches && e.pointerType === 'mouse') show(entry); });
       entry.item.addEventListener('pointerleave', (e) => {
-        if (desktop.matches && e.pointerType === 'mouse' && current === entry && !entry.item.matches(':focus-within')) show();
+        if (desktop.matches && e.pointerType === 'mouse' && current === entry && !entry.item.querySelector(':focus-visible')) show();
       });
     }
     burger.addEventListener('click', () => setMobileNav(!nav.classList.contains('open')));

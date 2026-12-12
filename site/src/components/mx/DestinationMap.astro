@@ -15,7 +15,7 @@ const { cities } = Astro.props;
     const map = L.map(host, { attributionControl: false, scrollWheelZoom: false, zoomSnap: .25, minZoom: 3, maxZoom: 14 });
     L.control.attribution({ position: 'bottomleft', prefix: false }).addTo(map);
     const bounds = L.latLngBounds(cities.map((c) => L.latLng(c.lat, c.lon)));
-    map.fitBounds(bounds, { padding: [58, 55], maxZoom: 6 });
+    map.setView(bounds.getCenter(), 3);
 
     const pane = map.createPane('regionalBasemap');
     pane.style.zIndex = '180';
