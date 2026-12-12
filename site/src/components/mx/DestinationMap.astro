@@ -1,0 +1,61 @@
+---
+interface Props { cities: { slug: string; name: string; lat: number; lon: number }[] }
+const { cities } = Astro.props;
+---
+<div class="map destination-map" aria-label="Map of Beijing and Shanghai" data-cities={JSON.stringify(cities)}></div>
+
+<script>
+  import * as L from 'leaflet';
+  import 'leaflet/dist/leaflet.css';
+  import basemap from '../../data/cn/destination-basemap.json';
+
+  const host = document.querySelector<HTMLElement>('.destination-map');
+  if (host) {
+    const cities: { slug: string; name: string; lat: number; lon: number }[] = JSON.parse(host.dataset.cities!);
+    const map = L.map(host, { attributionControl: false, scrollWheelZoom: false, zoomSnap: .25, minZoom: 3, maxZoom: 14 });
+    L.control.attribution({ position: 'bottomleft', prefix: false }).addTo(map);
+    const bounds = L.latLngBounds(cities.map((c) => L.latLng(c.lat, c.lon)));
+    map.fitBounds(bounds, { padding: [58, 55], maxZoom: 6 });
+
+    const pane = map.createPane('regionalBasemap');
+    pane.style.zIndex = '180';
+    L.geoJSON(basemap, {
+      pane: 'regionalBasemap',
+      interactive: false,
+      attribution: '<a href="https://www.naturalearthdata.com/">Natural Earth</a>',
+      style(feature) {
+        const kind = feature?.properties.kind;
+        if (kind === 'rivers') return { color: '#90b9ce', weight: 1 };
+        if (kind === 'water') return { stroke: false, fillColor: '#d0e5ef', fillOpacity: 1 };
+        return { color: '#afc8b2', weight: 1, fillColor: '#edf1dd', fillOpacity: 1 };
+      },
+    }).addTo(map);
+
+    const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      referrerPolicy: 'strict-origin-when-cross-origin',
+    });
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      tiles.addTo(map);
+      observer.disconnect();
+    });
+    observer.observe(host);
+
+    for (const city of cities) {
+      const label = document.createElement('span');
+      label.textContent = city.name;
+      L.marker([city.lat, city.lon], {
+        alt: city.name,
+        title: city.name,
+        icon: L.divIcon({ className: 'destination-pin', html: label, iconSize: [14, 14], iconAnchor: [7, 7] }),
+      }).addTo(map).on('click', () => { location.href = `/locations/${city.slug}`; });
+    }
+  }
+</script>
+
+<style>
+  .destination-map { height: 340px; background: #d0e5ef; isolation: isolate; font-family: var(--sans); }
+  .destination-map :global(.destination-pin) { background: var(--blue); border: 2px solid #fff; border-radius: 50%; box-shadow: 0 1px 5px #395e84; }
+  .destination-map :global(.destination-pin span) { position: absolute; left: 15px; top: -7px; padding: 3px 8px; border-radius: 4px; text-align: center; white-space: nowrap; background: #fff; color: #143d64; font-weight: 800; box-shadow: 0 1px 6px rgb(15 56 96 / 21%); }
+</style>

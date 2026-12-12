@@ -30,7 +30,7 @@ export const NAV: [string, string, [string, string][]?][] = [
   ['Locations', '/locations'],
   ['Hospitals & Doctors', '/hospitals', [['Partner hospitals', '/hospitals'], ['Partner doctors', '/hospitals/doctors'], ['Online consultation', '/online-consultation']]],
   ['Testimonials', '/testimonials'],
-  ['Pricing', '/pricing'],
+  ['Pricing', '/pricing', [['Pricing overview', '/pricing'], ['Store', '/store']]],
   ['Blog', '/blog', [['All articles', '/blog'], ['Visit China: travel guide', '/china']]],
   ['About us', '/about-us'],
   ['FAQ', '/faq'],

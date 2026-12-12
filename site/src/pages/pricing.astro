@@ -2,15 +2,15 @@
 import Site from '../layouts/Site.astro';
 import CtaBand from '../components/mx/CtaBand.astro';
 import { SITE } from '../config/site';
-import { priceSpan, procUrl } from '../data/cn';
-import { CHECKUP_MIN, CHECKUP_MAX } from '../data/cn/checkups';
+import { procUrl } from '../data/cn';
+import { lowestPackagePrice, type StoreCategory } from '../data/cn/store-packages';
 
 // Keep indicative prices for standard packages and tests. Individual treatments need a written quote.
-type Kind = 'checkup' | 'fixed' | 'quote';
+type Kind = StoreCategory | 'quote';
 type Row = { name: string; href: string; kind: Kind; spec?: string; proc?: string; unit?: string; stay: string; recovery: string; tag?: 'top1' | 'top2' };
 const ROWS: Row[] = [
   { name: 'Health Checkups + Tourism', href: '/health-checkups-tourism', kind: 'quote', stay: '5–8 days in Beijing or Shanghai', recovery: 'No downtime', tag: 'top1' },
-  { name: 'Health Checkups', href: '/specialties/health-checkups', kind: 'checkup', stay: '1–2 days in China', recovery: 'No downtime', tag: 'top2' },
+  { name: 'Health Checkups', href: '/specialties/health-checkups', kind: 'checkups', stay: '1–2 days in China', recovery: 'No downtime', tag: 'top2' },
   { name: 'Dental Implant', unit: 'per tooth', href: '', kind: 'quote', spec: 'dentistry', proc: 'dental-implant', stay: '5–7 days in China, two trips', recovery: '3–6 months to final crown' },
   { name: 'All-on-4 Full-Arch Implants', href: '', kind: 'quote', spec: 'dentistry', proc: 'all-on-4', stay: '7–10 days in China', recovery: '3–6 months to final teeth' },
   { name: 'Dental Veneers', unit: 'per tooth', href: '', kind: 'quote', spec: 'dentistry', proc: 'veneers', stay: '5–7 days in China', recovery: 'No downtime' },
@@ -27,13 +27,13 @@ const ROWS: Row[] = [
   { name: 'Hysterectomy', href: '', kind: 'quote', spec: 'gynecology', proc: 'hysterectomy', stay: '10–14 days in China', recovery: '4–6 weeks' },
   { name: 'FUE Hair Transplant', href: '', kind: 'quote', spec: 'hair-transplant', proc: 'fue-hair-transplant', stay: '3–4 days in China', recovery: '10–14 days; final result at 12 months' },
   { name: 'Rhinoplasty', href: '', kind: 'quote', spec: 'plastic-surgery', proc: 'rhinoplasty', stay: '10 days in China', recovery: 'Several months to final shape' },
-  { name: 'PET-CT Scan', href: '', kind: 'fixed', spec: 'nuclear-medicine', proc: 'pet-ct', stay: '1 day in China', recovery: 'No downtime' },
+  { name: 'PET-CT Scan', href: '', kind: 'petCt', spec: 'nuclear-medicine', proc: 'pet-ct', stay: '1 day in China', recovery: 'No downtime' },
   { name: 'Second Opinion (Tumor Board)', href: '', kind: 'quote', spec: 'oncology', proc: 'tumor-board-review', stay: 'No travel needed', recovery: 'Written report in 3–5 days' },
   { name: 'Cancer Treatment', href: '/specialties/oncology', kind: 'quote', stay: 'Varies by treatment', recovery: 'Varies by treatment' },
   { name: 'Proton Therapy', href: '', kind: 'quote', spec: 'oncology', proc: 'proton-therapy', stay: '6–8 weeks in China', recovery: 'Varies by treatment' },
   { name: 'Brain Tumor Surgery', href: '', kind: 'quote', spec: 'neurosurgery', proc: 'brain-tumor-surgery', stay: '3–4 weeks in China', recovery: 'Varies by treatment' },
   { name: 'Stroke Rehabilitation', unit: '4 weeks', href: '', kind: 'quote', spec: 'rehabilitation', proc: 'stroke-rehab', stay: '4–6 weeks in China', recovery: 'Ongoing, with online follow-up' },
-  { name: 'TCM Wellness Retreat', unit: '7 days', href: '', kind: 'fixed', spec: 'traditional-chinese-medicine', proc: 'tcm-wellness-retreat', stay: '7 days in China', recovery: 'No downtime' },
+  { name: 'TCM and wellness', href: '/store#wellness-packages', kind: 'wellness', stay: 'Varies by package', recovery: 'No downtime' },
 ];
 const $ = (n: number) => `$${n.toLocaleString('en-US')}`;
 const rows = ROWS.map((r) => {
@@ -42,9 +42,7 @@ const rows = ROWS.map((r) => {
     const field = r.tag === 'top1' ? 'package' : 'procedure';
     return { ...r, href, quote: `/contact?${field}=${encodeURIComponent(r.name)}`, price: 'Get a free quote' };
   }
-  const price = r.kind === 'checkup'
-    ? `${$(CHECKUP_MIN)} – ${$(CHECKUP_MAX)}`
-    : $(priceSpan(r.spec!, r.proc!).min);
+  const price = `from ${$(lowestPackagePrice(r.kind))}`;
   return { ...r, href, price, quote: '' };
 });
 const FAQ: [string, string][] = [

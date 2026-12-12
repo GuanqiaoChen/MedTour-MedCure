@@ -3,11 +3,12 @@ import Site from '../../layouts/Site.astro';
 import CityList from '../../components/mx/CityList.astro';
 import Ad from '../../components/mx/Ad.astro';
 import NewsList from '../../components/mx/NewsList.astro';
+import DestinationMap from '../../components/mx/DestinationMap.astro';
 import { MEDICAL_LOCATIONS, doctorsByCity, cityPhoto } from '../../data/cn';
 
 const destinations = [
-  { city: 'Beijing', slug: 'beijing', photo: 'beijing-forbidden-city-overlook.webp', alt: 'Tiled roofs of the Forbidden City in Beijing', text: 'Explore the capital’s imperial landmarks and find specialists in Beijing.' },
-  { city: 'Shanghai', slug: 'shanghai', photo: 'shanghai-bund-blue-hour.webp', alt: 'The illuminated buildings of the Bund across the Huangpu River', text: 'Discover the historic waterfront and find specialists in Shanghai.' },
+  { city: 'Beijing', slug: 'beijing', photo: 'beijing-forbidden-city-overlook.webp', alt: 'Tiled roofs of the Forbidden City in Beijing', text: 'Find specialists near Beijing’s leading teaching hospitals. The city’s historic center brings the Forbidden City and its surrounding parks within reach when you have time between appointments.' },
+  { city: 'Shanghai', slug: 'shanghai', photo: 'shanghai-bund-blue-hour.webp', alt: 'The illuminated buildings of the Bund across the Huangpu River', text: 'Explore Shanghai’s specialist centers and international hospital departments. The Bund and its waterfront promenades offer a change of pace during your stay.' },
 ];
 ---
 <Site title="Medical tourism destinations in China" description="Explore medical care in Beijing and Shanghai, with doctors, hotels and travel information for both cities.">
@@ -18,19 +19,20 @@ const destinations = [
         <h1 class="p-title">Medical tourism destinations in China</h1>
         <p class="just">Explore medical care in <b>Beijing</b> and <b>Shanghai</b>. Both cities have major hospitals, a wide choice of specialists and direct international flights.</p>
         <div class="figure"><img src="/media/img/shanghai-lujiazui-fog.jpg" alt="Shanghai skyline" /><span class="label">{MEDICAL_LOCATIONS.length} destinations</span></div>
-        <div class="grid2 location-photos">
+        <DestinationMap cities={MEDICAL_LOCATIONS} />
+        <section class="location-photos" aria-labelledby="location-guides">
+          <h2 class="h2" id="location-guides">Explore Beijing and Shanghai</h2>
           {destinations.map(({ city, slug, photo, alt, text }) => (
-            <a class="ecard" href={`/locations/${slug}`}>
-              <img src={`/media/img/${photo}`} alt={alt} loading="lazy" decoding="async" />
-              <div><b>{city}</b><span>{text}</span></div>
-            </a>
+            <article class="location-story">
+              <img src={`/media/img/${photo}`} alt={alt} width="1280" height={slug === 'beijing' ? 852 : 720} loading="lazy" decoding="async" />
+              <div>
+                <h3>{city}</h3>
+                <p>{text}</p>
+                <a class="btn-outline" href={`/locations/${slug}`}>Explore {city}</a>
+              </div>
+            </article>
           ))}
-        </div>
-        <p class="small muted location-credits">
-          Photos by <a href="https://www.pexels.com/photo/aerial-view-of-the-forbidden-city-in-beijing-china-20694743/">征宇 郑</a> (<a href="https://www.pexels.com/license/">Pexels</a>) and
-          <a href="https://pixabay.com/photos/the-bund-shanghai-puxi-architecture-7850267/">jeremy888</a> (<a href="https://pixabay.com/service/license-summary/">Pixabay</a>).
-          <a href="https://www.openstreetmap.org/#map=5/35.2/118.3">View map</a>
-        </p>
+        </section>
         <h2 class="h2">Mega cities</h2>
         <table class="tbl">
           <thead><tr><th>City</th><th>Known for</th><th>Doctors</th><th>Hotels from</th><th>Best time</th></tr></thead>
@@ -48,13 +50,18 @@ const destinations = [
 </Site>
 
 <style>
-  .location-photos .ecard { color: inherit; }
-  .location-photos .ecard:hover b { color: var(--link); }
-  .location-photos img { display: block; height: auto; aspect-ratio: 16 / 9; }
-  .location-credits { margin-top: 6px; }
-  .location-credits > a:last-child { margin-inline-start: 8px; }
+  .location-photos { margin: 28px 0 30px; }
+  .location-photos .h2 { margin-bottom: 14px; }
+  .location-story { display: grid; grid-template-columns: 1.06fr 1fr; min-height: 216px; border-radius: 6px; overflow: hidden; background: #f0f6fb; margin-bottom: 14px; }
+  .location-story img { width: 100%; height: 100%; min-height: 216px; object-fit: cover; }
+  .location-story > div { align-self: center; padding: clamp(16px, 3vw, 32px); }
+  .location-story h3 { color: var(--blue); font-size: 26px; }
+  .location-story p { color: #384f66; line-height: 1.55; }
+  .location-story:nth-of-type(even) { grid-template-columns: 1fr 1.06fr; }
+  .location-story:nth-of-type(even) img { grid-column: 2; grid-row: 1; }
 
   @media (max-width: 520px) {
-    .location-photos { grid-template-columns: minmax(0, 1fr); }
+    .location-story, .location-story:nth-of-type(even) { grid-template-columns: minmax(0, 1fr); }
+    .location-story img, .location-story:nth-of-type(even) img { grid-area: auto; min-height: 0; height: auto; aspect-ratio: 16 / 9; }
   }
 </style>

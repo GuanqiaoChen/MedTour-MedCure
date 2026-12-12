@@ -8,7 +8,7 @@ const rows = SPECIALTIES.map((s) => ({ s, n: doctorsBySpec(s.slug).length, from:
 <Site title="Medical specialties in China" description="Compare 23 medical specialties in China: verified doctors, indicative prices, savings and locations.">
   <div class="container page">
     <div class="cols">
-      <aside class="l"><SpecSidebar /></aside>
+      <aside class="l"><SpecSidebar showTourism /></aside>
       <div class="body">
         <h1 class="p-title">Medical specialties in China</h1>
         <p class="just">China’s top-tier hospitals treat more patients each year than almost anywhere in the world. That experience, combined with modern equipment and prices far below those in the US, Europe or the Gulf, makes China one of the most practical destinations for medical care. We review doctors and clinics in {SPECIALTIES.length} specialties so you can compare prices, read patient reviews and contact the right specialist directly.</p>

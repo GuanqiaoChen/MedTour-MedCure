@@ -1,0 +1,26 @@
+---
+import { SPECIALTIES, specBySlug } from '../../data/cn/specialties';
+
+const groups: [string, string[]][] = [
+  ['Cosmetic Surgery', ['plastic-surgery', 'aesthetics', 'hair-transplant', 'maxillofacial']],
+  ['Orthopedic Surgery', ['orthopedist', 'rehabilitation']],
+  ['Cancer Center', ['oncology', 'nuclear-medicine']],
+];
+const featured = new Set(['health-checkups', ...groups.flatMap(([, slugs]) => slugs)]);
+const other = SPECIALTIES.filter((s) => !featured.has(s.slug));
+---
+<div class="mega-column mega-checkups">
+  <h2>Health Checkups</h2>
+  <ul><li><a href="/health-checkups-tourism">Health Checkups + Tourism</a></li><li><a href="/health-checkups">Health Checkups</a></li></ul>
+  <a class="mega-all" href="/specialties">All specialties at a glance</a>
+</div>
+{groups.map(([title, slugs]) => (
+  <div class="mega-column">
+    <h2>{title}</h2>
+    <ul>{slugs.map((slug) => <li><a href={`/specialties/${slug}`}>{specBySlug(slug).name}</a></li>)}</ul>
+  </div>
+))}
+<div class="mega-column mega-other">
+  <h2>Other Specialties</h2>
+  <ul>{other.map((s) => <li><a href={`/specialties/${s.slug}`}>{s.name}</a></li>)}</ul>
+</div>

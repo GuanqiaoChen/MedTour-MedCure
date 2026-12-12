@@ -6,8 +6,8 @@ import '@fontsource/nunito/800.css';
 import '@fontsource/libre-baskerville/400-italic.css';
 import '../styles/mx.css';
 import Icon from '../components/mx/Icon.astro';
+import SpecialtiesMenu from '../components/mx/SpecialtiesMenu.astro';
 import { SITE, NAV, FOOTER } from '../config/site';
-import { CITIES, GROUPS } from '../data/cn';
 
 interface Props { title: string; description?: string; nav?: string }
 const { title, description = 'Find verified doctors and hospitals in China for treatment, checkups and surgery, with prices, reviews and travel information.', nav = '' } = Astro.props;
@@ -31,46 +31,44 @@ const chatHref = SITE.whatsapp
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 </head>
 <body>
-  <div class="mx-top">
-    <div class="container">
-      <a class="pulse" href="/specialties/health-checkups"><Icon name="pulse" />Health checkups</a>
-      <a class="store" href="/store">Store <Icon name="info" /></a>
-      <div class="loc" id="loc">
-        <button type="button" aria-haspopup="true" aria-expanded="false"><Icon name="pin" />China <Icon name="caret" class="sm" size={10} /></button>
-        <div class="loc-menu" role="menu">
-          {GROUPS.map(([g, label]) => (
-            <>
-              <h6>{label}</h6>
-              <ul>{CITIES.filter((c) => c.group === g).map((c) => <li><a href={`/locations/${c.slug}`}>{c.name}</a></li>)}</ul>
-            </>
-          ))}
-          <a class="all" href="/locations">All locations in China</a>
+  <header class="site-header">
+    <div class="mx-head">
+      <div class="container">
+        <a class="logo" href="/" aria-label={`${SITE.name} home`}>
+          <i class="mark" aria-hidden="true"></i>
+          <div><span>Medical Tourism</span><small><i></i>China</small></div>
+        </a>
+        <p class="tagline">{SITE.tagline}</p>
+        <div class="head-cta">
+          <a class="btn-wa" href={chatHref} target={SITE.whatsapp ? '_blank' : undefined} rel={SITE.whatsapp ? 'noopener' : undefined} aria-label="Chat with a patient coordinator on WhatsApp"><Icon name="whatsapp" /><span class="t">WhatsApp</span></a>
+          <a class="btn-outline" href="/contact">Get a Free Quote</a>
         </div>
+        <button class="burger" type="button" aria-label="Menu" aria-controls="nav" aria-expanded="false" id="burger"><Icon name="menu" /></button>
       </div>
     </div>
-  </div>
-  <header class="mx-head">
-    <div class="container">
-      <a class="logo" href="/" aria-label={`${SITE.name} home`}>
-        <i class="mark" aria-hidden="true"></i>
-        <div><span>Medical Tourism</span><small><i></i>China</small></div>
-      </a>
-      <p class="tagline">{SITE.tagline}</p>
-      <div class="head-cta">
-        <a class="btn-wa" href={chatHref} target={SITE.whatsapp ? '_blank' : undefined} rel={SITE.whatsapp ? 'noopener' : undefined} aria-label="Chat with a patient coordinator on WhatsApp"><Icon name="whatsapp" /><span class="t">WhatsApp</span></a>
+    <nav class="mx-nav" id="nav" aria-label="Primary">
+      <ul class="nav-links">{NAV.map(([label, href, sub], index) => {
+        const mega = href === '/specialties';
+        const menu = mega || !!sub;
+        const menuId = `nav-submenu-${index}`;
+        return (
+          <li class:list={{ 'has-sub': menu, 'has-mega': mega }}>
+            <div class="nav-item">
+              <a href={href} class:list={{ on: activeItem(href, sub) || (mega && path === '/health-checkups-tourism') }}>{label}</a>
+              {menu && <button type="button" class="nav-toggle" aria-label={`${label} submenu`} aria-controls={menuId} aria-expanded="false"><Icon name="caret" /></button>}
+            </div>
+            {menu && <div id={menuId} class:list={['nav-submenu', { 'nav-mega': mega }]} hidden>
+              {mega ? <SpecialtiesMenu /> : <ul>{sub!.map(([l, h]) => <li><a href={h} class:list={{ on: path === h }}>{l}</a></li>)}</ul>}
+            </div>}
+          </li>
+        );
+      })}</ul>
+      <div class="nav-mobile-actions">
+        <a class="btn-wa" href={chatHref} target={SITE.whatsapp ? '_blank' : undefined} rel={SITE.whatsapp ? 'noopener' : undefined}><Icon name="whatsapp" />WhatsApp</a>
         <a class="btn-outline" href="/contact">Get a Free Quote</a>
       </div>
-      <button class="burger" type="button" aria-label="Menu" id="burger"><Icon name="menu" /></button>
-    </div>
+    </nav>
   </header>
-  <nav class="mx-nav" id="nav" aria-label="Primary">
-    <ul>{NAV.map(([label, href, sub]) => (
-      <li class:list={{ 'has-sub': sub }}>
-        <a href={href} class:list={{ on: activeItem(href, sub) }} aria-haspopup={sub ? 'true' : undefined}>{label}</a>
-        {sub && <ul class="sub">{sub.map(([l, h]) => <li><a href={h} class:list={{ on: path === h }}>{l}</a></li>)}</ul>}
-      </li>
-    ))}</ul>
-  </nav>
   <main><slot /></main>
   <footer class="mx-foot">
     <div class="container">
@@ -105,12 +103,40 @@ const chatHref = SITE.whatsapp
     <a class="wa-float" href={chatHref} target={SITE.whatsapp ? '_blank' : undefined} rel={SITE.whatsapp ? 'noopener' : undefined} aria-label="Chat with a patient coordinator on WhatsApp" title="Chat with us on WhatsApp"><Icon name="whatsapp" /></a>
   )}
   <script>
-    const loc = document.getElementById('loc')!;
-    const btn = loc.querySelector('button')!;
-    btn.addEventListener('click', (e) => { e.stopPropagation(); const o = loc.classList.toggle('open'); btn.setAttribute('aria-expanded', String(o)); });
-    document.addEventListener('click', (e) => { if (!loc.contains(e.target as Node)) { loc.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); } });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') loc.classList.remove('open'); });
-    document.getElementById('burger')!.addEventListener('click', () => document.getElementById('nav')!.classList.toggle('open'));
+    const header = document.querySelector<HTMLElement>('.site-header')!;
+    const nav = document.getElementById('nav')!;
+    const burger = document.getElementById('burger')!;
+    const desktop = matchMedia('(min-width: 768px)');
+    const entries = [...nav.querySelectorAll<HTMLElement>('.has-sub')].map((item) => ({
+      item, button: item.querySelector<HTMLButtonElement>('.nav-toggle')!, menu: item.querySelector<HTMLElement>('.nav-submenu')!,
+    }));
+    let current: typeof entries[number] | undefined;
+    const show = (entry?: typeof entries[number]) => {
+      if (current) { current.button.setAttribute('aria-expanded', 'false'); current.menu.hidden = true; }
+      current = entry;
+      if (entry) { entry.button.setAttribute('aria-expanded', 'true'); entry.menu.hidden = false; }
+    };
+    const setMobileNav = (open: boolean) => {
+      nav.classList.toggle('open', open);
+      burger.setAttribute('aria-expanded', String(open));
+      if (!open) show();
+    };
+    for (const entry of entries) {
+      entry.button.addEventListener('click', () => show(current === entry ? undefined : entry));
+      entry.item.addEventListener('pointerenter', (e) => { if (desktop.matches && e.pointerType === 'mouse') show(entry); });
+      entry.item.addEventListener('pointerleave', (e) => {
+        if (desktop.matches && e.pointerType === 'mouse' && current === entry && !entry.item.matches(':focus-within')) show();
+      });
+    }
+    burger.addEventListener('click', () => setMobileNav(!nav.classList.contains('open')));
+    desktop.addEventListener('change', () => setMobileNav(false));
+    document.addEventListener('pointerdown', (e) => { if (!header.contains(e.target as Node)) setMobileNav(false); });
+    document.addEventListener('focusin', (e) => { if (current && !current.item.contains(e.target as Node)) show(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (current) { const { button } = current; show(); button.focus(); }
+      else if (nav.classList.contains('open')) { setMobileNav(false); burger.focus(); }
+    });
     // Whole table rows link to their profile, as in the reference directory tables.
     document.querySelectorAll<HTMLTableRowElement>('tr[data-href]').forEach((tr) => tr.addEventListener('click', (e) => {
       if (!(e.target as HTMLElement).closest('a')) location.href = tr.dataset.href!;

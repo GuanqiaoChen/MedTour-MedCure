@@ -6,7 +6,7 @@ export default defineConfig({
   devToolbar: { enabled: false },
   build: { format: 'directory' },
   // Patient interviews became the first Testimonials tab.
-  redirects: { '/testimonials/interviews': '/testimonials' },
+  redirects: { '/testimonials/interviews': '/testimonials', '/health-checkups': '/specialties/health-checkups' },
   vite: {
     build: { chunkSizeWarningLimit: 1500 },
   },
