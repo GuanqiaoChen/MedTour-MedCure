@@ -115,7 +115,9 @@ const chatHref = SITE.whatsapp
       item, button: item.querySelector<HTMLButtonElement>('.nav-toggle')!, menu: item.querySelector<HTMLElement>('.nav-submenu')!,
     }));
     let current: typeof entries[number] | undefined;
+    let closeTimer: number | undefined;
     const show = (entry?: typeof entries[number]) => {
+      window.clearTimeout(closeTimer);
       if (entry === current) return;
       if (current) {
         current.button.setAttribute('aria-expanded', 'false');
@@ -144,7 +146,9 @@ const chatHref = SITE.whatsapp
       });
       entry.item.addEventListener('pointerenter', (e) => { if (desktop.matches && e.pointerType === 'mouse') show(entry); });
       entry.item.addEventListener('pointerleave', (e) => {
-        if (desktop.matches && e.pointerType === 'mouse' && current === entry && !entry.item.querySelector(':focus-visible')) show();
+        if (desktop.matches && e.pointerType === 'mouse' && current === entry && !entry.item.querySelector(':focus-visible')) {
+          closeTimer = window.setTimeout(() => show(), 120);
+        }
       });
     }
     burger.addEventListener('click', () => setMobileNav(!nav.classList.contains('open')));
