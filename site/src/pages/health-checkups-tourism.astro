@@ -122,7 +122,7 @@ const FAQ: [string, string][] = [
       <article class="pkg">
         <div class="itin-photo">
           <img src={t.img} alt={t.title} loading="lazy" />
-          <span class:list={['itin-offer', { 'itin-offer-paid': !t.complimentary }]}>{t.complimentary ? 'Free city tour' : 'Paid partner tour'}</span>
+          {t.complimentary && <span class="itin-offer">Free city tour</span>}
         </div>
         <h3>{t.title}<small>{t.days}</small></h3>
         <p class="itin-summary">{t.summary}</p>
@@ -187,13 +187,12 @@ const FAQ: [string, string][] = [
     inset: 12px auto auto 12px;
     padding: 4px 12px;
     border-radius: 20px;
-    background: var(--blue);
-    color: #fff;
+    background: #f6ebcb;
+    color: #63471e;
     font-weight: 800;
     font-size: 13px;
     box-shadow: 0 2px 8px rgb(0 0 0 / 20%);
   }
-  .itin-offer-paid { background: #f6ebcb; color: #63471e; }
   .itin-summary { margin: 2px 0 10px; font-size: 15px; }
   .itin ol { list-style: none; padding-left: 0; }
   .itin .pill { align-self: flex-start; margin-top: auto; }
