@@ -1,5 +1,4 @@
 ---
-// Only the film uses the outline traced from the reference recording.
 import Icon from './Icon.astro';
 import { SITE } from '../../config/site';
 
@@ -41,17 +40,6 @@ const chatHref = SITE.whatsapp
   : `/chat?${new URLSearchParams({ from: '/' })}`;
 ---
 <section class="hg" aria-roledescription="carousel" aria-label="Medical tourism in China">
-  <svg class="hg-defs" width="0" height="0" aria-hidden="true">
-    <defs>
-      <clipPath id="hg-film-glass" clipPathUnits="objectBoundingBox">
-        <path transform="matrix(.000537057 0 0 .000942507 -.086466166 -.027332705)"
-          d="M842 29 C1187 125 1532 202 1861 264 L1804 540 L1643 506 L2023 744 L1889 992
-             C1804 956 1622 857 1312 749 L1455 864 L1329 1090 L1269 1090
-             C900 949 530 843 161 777 L245 523 C414 551 609 596 797 648
-             C730 483 820 416 962 390 L698 270 Z" />
-      </clipPath>
-    </defs>
-  </svg>
   <div class="hg-stage">
     {SLIDES.map((s, i) => (
       <div class:list={['hg-slide', { on: i === 0 }]} data-i={i} aria-hidden={i === 0 ? undefined : 'true'}>

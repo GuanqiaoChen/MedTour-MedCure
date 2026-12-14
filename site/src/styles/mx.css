@@ -741,19 +741,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* ---------- home hero ---------- */
 .hg {
   --hero-height: 540px;
-  --copy-width: clamp(360px, calc(100vw - 860px), 470px);
   position: relative; height: var(--hero-height); overflow: hidden;
   background: radial-gradient(120% 90% at 78% 40%, #fff 0, #f3f6fa 55%, #eaeff5 100%);
 }
-.hg-defs { position: absolute; }
-.hg-stage { position: absolute; inset: 0; }
+.hg-stage { position: relative; }
 .hg-slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .9s ease, visibility 0s .9s; }
 .hg-slide.on { opacity: 1; visibility: visible; transition: opacity .9s ease; }
-.hg-media { position: absolute; top: 50%; left: 50%; width: min(85%, 680px); aspect-ratio: 1.65; transform: translate(-50%, -50%); }
-.hg-whole { display: block; width: 100%; height: 100%; object-fit: cover; }
-.hg-media.hg-video { aspect-ratio: 1862 / 1061; filter: drop-shadow(0 12px 20px rgba(16,45,80,.13)); }
-.hg-video .hg-whole { position: absolute; inset: 0; clip-path: url(#hg-film-glass); }
-.hg-image .hg-whole { position: absolute; inset: 0; }
+.hg-media { position: absolute; top: 50%; left: 50%; width: 100%; aspect-ratio: 1.65; transform: translate(-50%, -50%); }
+.hg-whole { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
 .hg-mosaic img { position: absolute; display: block; height: 100%; object-fit: cover; }
 .hg-media.hg-hospitals { aspect-ratio: 3 / 2; filter: drop-shadow(0 18px 26px rgba(16, 45, 80, .17)); }
 .hg-hospitals img:nth-child(1) { left: 26.667%; top: 3%; width: 73.333%; height: 57%; clip-path: polygon(2.73% 0, 100% 15.79%, 100% 100%, 0 77.19%); }
@@ -770,25 +765,19 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hg-doctors img:nth-child(4) { left: 73%; top: 12%; width: 26%; height: 84%; clip-path: polygon(9% 8%, 100% 0, 91% 92%, 0 100%); }
 @media (min-width: 992px) {
   .hg {
-    /* Allow 8px at each edge and 12px between the copy and artwork at the tightest fit. */
-    --media-limit: calc((100% - var(--copy-width) / 2 - 28px) * 2 / 3);
-    --video-width: min(var(--media-limit), calc((var(--hero-height) - 16px) * (1862 / 1061)));
-    --lane-offset: min(23.5%, calc(50% - var(--video-width) / 2 - 8px));
-    --copy-left: calc(50% - var(--lane-offset) - var(--copy-width) / 2);
+    --copy-width: clamp(320px, calc(100vw - 880px), 460px);
+    --column-gap: clamp(24px, 2.5vw, 44px);
+    --arrow-clearance: 84px;
+    display: grid;
+    grid-template: "copy stage" minmax(0, 1fr) / var(--copy-width) minmax(0, 1fr);
+    column-gap: var(--column-gap);
+    padding-inline: max(var(--arrow-clearance), (100% - var(--copy-width) - var(--column-gap) - 860px) / 2);
   }
-  .hg-copy { margin-left: var(--copy-left); }
-  .hg-media { left: calc(50% + var(--lane-offset)); }
-  .hg-media.hg-video { width: var(--video-width); }
-  .hg-media.hg-hospitals {
-    /* The full right edge of the collage needs clearance from the arrow. */
-    --collage-gutter: max(clamp(66px, 6.8%, 112px), calc(53% - var(--lane-offset) - var(--hero-height) * .75));
-    width: min(var(--hero-height) * 1.5, 100% - var(--collage-gutter) - var(--copy-left) - var(--copy-width) - 12px);
-    left: auto; right: var(--collage-gutter); transform: translateY(-50%);
-  }
-  /* Preserve the previous escort and doctor image dimensions. */
-  .hg-image, .hg-doctors { width: min(680px, (100% - max(16px, (100vw - 1600px) / 2) - var(--copy-width) - 12px) * .85); }
+  .hg-stage { grid-area: stage; }
+  .hg-copy { grid-area: copy; }
+  .hg-media.hg-hospitals { width: min(100%, 48vw, var(--hero-height) * 1.5); }
 }
-.hg-copy { position: relative; width: var(--copy-width); padding: 0; height: 100%; display: flex; flex-direction: column; justify-content: center; pointer-events: none; }
+.hg-copy { position: relative; width: 100%; padding: 0; height: 100%; display: flex; flex-direction: column; justify-content: center; pointer-events: none; }
 .hg-copy > * { pointer-events: auto; }
 .hg-texts { display: grid; max-width: 470px; }
 .hg-text { grid-area: 1 / 1; opacity: 0; transform: translateY(10px); transition: opacity .6s ease, transform .6s ease; pointer-events: none; }
@@ -815,6 +804,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) { .hg-slide, .hg-text { transition: none; } }
 @media (min-width: 992px) and (max-width: 1199px) { .hg { --hero-height: 500px; } }
 @media (max-width: 1350px) {
+  .hg { --arrow-clearance: 66px; }
   .hg-arrow { width: 44px; height: 44px; margin-top: -22px; }
   .hg-arrow.prev { left: 10px; }
   .hg-arrow.next { right: 10px; }
@@ -822,14 +812,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 @media (max-width: 991px) {
   .hg { --hero-stage-height: min(64vw, 440px); height: auto; }
-  .hg-stage { position: relative; inset: auto; height: var(--hero-stage-height); }
-  .hg-media { width: min(81%, 635px); max-height: calc(100% - 14px); }
-  .hg-media.hg-video { width: min(100%, 875px); max-height: none; }
+  .hg-stage { height: var(--hero-stage-height); }
+  .hg-media { width: min(87%, 700px); }
+  .hg-media.hg-hospitals { width: min(81%, 635px); }
   .hg-arrow { top: calc(var(--hero-stage-height) / 2); width: 42px; height: 42px; margin-top: -21px; }
   .hg-arrow svg { width: 18px; height: 18px; }
   .hg-arrow.prev { left: 10px; }
   .hg-arrow.next { right: 10px; }
-  .hg-copy { margin: 0 auto; width: 100%; height: auto; padding: 12px 15px 24px; }
+  .hg-copy { max-width: 670px; height: auto; padding: 12px 15px 24px; }
   .hg-texts, .hg-cta { width: 100%; max-width: 640px; }
 }
 @media (max-width: 767px) {
