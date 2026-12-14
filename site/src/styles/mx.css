@@ -768,10 +768,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
     --copy-width: clamp(320px, calc(100vw - 880px), 460px);
     --column-gap: clamp(24px, 2.5vw, 44px);
     --arrow-clearance: 84px;
+    --artwork-width: min(760px, (100% - 2 * var(--arrow-clearance) - var(--copy-width) - var(--column-gap)) * .92);
+    --layout-gutter: calc((100% - var(--copy-width) - var(--column-gap) - var(--artwork-width)) / 2);
+    --right-shift: min(clamp(14px, 2vw, 32px), var(--layout-gutter) - var(--arrow-clearance));
     display: grid;
     grid-template: "copy stage" minmax(0, 1fr) / var(--copy-width) minmax(0, 1fr);
     column-gap: var(--column-gap);
-    padding-inline: max(var(--arrow-clearance), (100% - var(--copy-width) - var(--column-gap) - 860px) / 2);
+    padding-inline: calc(var(--layout-gutter) + var(--right-shift)) calc(var(--layout-gutter) - var(--right-shift));
   }
   .hg-stage { grid-area: stage; }
   .hg-copy { grid-area: copy; }
@@ -813,7 +816,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (max-width: 991px) {
   .hg { --hero-stage-height: min(64vw, 440px); height: auto; }
   .hg-stage { height: var(--hero-stage-height); }
-  .hg-media { width: min(87%, 700px); }
+  .hg-media { width: min(83%, 650px); }
   .hg-media.hg-hospitals { width: min(81%, 635px); }
   .hg-arrow { top: calc(var(--hero-stage-height) / 2); width: 42px; height: 42px; margin-top: -21px; }
   .hg-arrow svg { width: 18px; height: 18px; }
